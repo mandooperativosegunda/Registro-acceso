@@ -2016,17 +2016,13 @@ window.addEventListener('popstate', (event) => {
       cargo === 'Tesorera' ||
       (cargo && cargo.toLowerCase().includes('tesorer'))
     ) {
-      if (typeof configurarVistaSegunRol === 'function') {
-        configurarVistaSegunRol(user);
-      }
-    }
             if (typeof verificarPermisosRol === 'function') verificarPermisosRol(cargo);                                                                   
             verificarAlertasAutomaticas();
             setTimeout(actualizarGraficoAsistencia, 250);
         }
   if (typeof configurarVistaSegunRol === 'function') {
     configurarVistaSegunRol(user);
-  }
+  
 }
         
 
