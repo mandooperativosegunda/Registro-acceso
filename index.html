@@ -3997,11 +3997,11 @@ function cargarMatrizCuotas() {
         const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
     const anioActual = new Date().getFullYear().toString();
 
-    if (typeof db !== 'undefined') {
+        if (typeof db !== 'undefined') {
         db.ref(`tesoreria_cuotas/${anioActual}`).once('value').then(snapshot => {
             const dataAnio = snapshot.val();
             if (dataAnio) {
-                renderizarFilasMatrizParRut(roster, meses, dataAnio);
+                renderizarFilasMatrizPorRut(roster, meses, dataAnio);
             } else {
                 // Migración automática única si había cuotas guardadas sin año
                 db.ref('tesoreria_cuotas').once('value').then(rootSnap => {
@@ -4013,13 +4013,13 @@ function cargarMatrizCuotas() {
                     if (Object.keys(migrado).length > 0) {
                         db.ref(`tesoreria_cuotas/${anioActual}`).set(migrado);
                     }
-                    renderizarFilasMatrizParRut(roster, meses, migrado);
+                    renderizarFilasMatrizPorRut(roster, meses, migrado);
                 });
             }
         });
     } else {
-        renderizarFilasMatrizParRut(roster, meses, {});
-    } 
+        renderizarFilasMatrizPorRut(roster, meses, {});
+    }
 }
 
 function renderizarFilasMatrizPorRut(rosterList, meses, dataCuotas) {
