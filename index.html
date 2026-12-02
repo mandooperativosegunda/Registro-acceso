@@ -2011,22 +2011,24 @@ window.addEventListener('popstate', (event) => {
                        } else if (cargo === 'Bombero') {
                 renderPortalBomberoActivo(user);
                 document.getElementById('voluntarioRasoView').classList.remove('hidden');
-            } else if (cargo === 'Tesorero' || cargo === 'Tesorera') {
-    const volView = document.getElementById('voluntarioRasoView');
-    if (volView) volView.classList.remove('hidden');
-    document.querySelectorAll('#tesoreroView, #moduloTesoreria').forEach(el => el.classList.remove('hidden'));
-    if (typeof renderPortalBomberoActivo === 'function') renderPortalBomberoActivo(user);
-    if (typeof cargarVoluntariosEnTesoreria === 'function') cargarVoluntariosEnTesoreria();
-    if (typeof cargarDatosTesoreria === 'function') cargarDatosTesoreria();
-    if (typeof cargarMatrizCuotas === 'function') cargarMatrizCuotas();
-}
-
-        
+                } else if (
+      cargo === 'Tesorero' ||
+      cargo === 'Tesorera' ||
+      (cargo && cargo.toLowerCase().includes('tesorer'))
+    ) {
+      if (typeof configurarVistaSegunRol === 'function') {
+        configurarVistaSegunRol(user);
+      }
+    }
             if (typeof verificarPermisosRol === 'function') verificarPermisosRol(cargo);                                                                   
             verificarAlertasAutomaticas();
             setTimeout(actualizarGraficoAsistencia, 250);
         }
-
+  if (typeof configurarVistaSegunRol === 'function') {
+    configurarVistaSegunRol(user);
+  }
+}
+        
 
         function renderPortalBomberoActivo(user) {
             document.getElementById('saludoVoluntario').textContent = `Bienvenido, Bombero ${user.nombre}`;
