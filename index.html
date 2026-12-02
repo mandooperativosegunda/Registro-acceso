@@ -3015,14 +3015,15 @@ function cambiarEstadoMiembro(id) {
     if (chkRecordar && chkRecordar.checked) {
         localStorage.setItem('guardia_usuario_recordado', JSON.stringify({ name: name, rut: rut }));
         alert("¡Ingreso a Guardia registrado correctamente tras escanear el QR!");
-    } else {
+      } else {
         localStorage.removeItem('guardia_usuario_recordado');
         visitorForm.reset();
         alert("¡Ingreso a Guardia registrado correctamente tras escanear el QR!");
     }
+}  // <--- AGREGA ESTA LLAVE DE CIERRE AQUÍ (Línea 3023)
 
+function renderVisitors() {
 
-                        function renderVisitors() {
             const tbody = document.getElementById('visitorsTableBody'); if (!tbody) return; tbody.innerHTML = '';
             
             const activas = visitors.filter(v => v.status === 'active');
