@@ -2010,13 +2010,15 @@ window.addEventListener('popstate', (event) => {
                 renderPortalBomberoActivo(user);
                 document.getElementById('voluntarioRasoView').classList.remove('hidden');
             } else if (cargo === 'Tesorero' || cargo === 'Tesorera') {
-                // Mostrar todas las interfaces de tesorería SOLO si es tesorero
-                document.querySelectorAll('#tesoreroView, #moduloTesoreria').forEach(el => el.classList.remove('hidden'));
-                
-                if (typeof cargarVoluntariosEnTesoreria === 'function') cargarVoluntariosEnTesoreria();
-                if (typeof cargarDatosTesoreria === 'function') cargarDatosTesoreria();
-                if (typeof cargarMatrizCuotas === 'function') cargarMatrizCuotas();
-            }
+    const volView = document.getElementById('voluntarioRasoView');
+    if (volView) volView.classList.remove('hidden');
+    document.querySelectorAll('#tesoreroView, #moduloTesoreria').forEach(el => el.classList.remove('hidden'));
+    if (typeof renderPortalBomberoActivo === 'function') renderPortalBomberoActivo(user);
+    if (typeof cargarVoluntariosEnTesoreria === 'function') cargarVoluntariosEnTesoreria();
+    if (typeof cargarDatosTesoreria === 'function') cargarDatosTesoreria();
+    if (typeof cargarMatrizCuotas === 'function') cargarMatrizCuotas();
+}
+
         
             if (typeof verificarPermisosRol === 'function') verificarPermisosRol(cargo);                                                                   
             verificarAlertasAutomaticas();
