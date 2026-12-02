@@ -2972,8 +2972,24 @@ function cambiarEstadoMiembro(id) {
                 }
             }
             
-            visitors.push({ id: Date.now(), fullName: name, documentId: rut, reason: reason, entryTime: new Date().toLocaleTimeString('es-CL', {hour: '2-digit', minute:'2-digit'}), startTimestamp: Date.now(), status: 'active', abGranted: false });
-            db.ref('visitantes').set(visitors); 
+                // Generar o recuperar huella única de este dispositivo
+    let deviceToken = localStorage.getItem('guardia_device_token');
+    if (!deviceToken) {
+        deviceToken = 'dev_' + Date.now() + '_' + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem('guardia_device_token', deviceToken);
+    }
+
+    visitors.push({
+        id: Date.now(),
+        fullName: name,
+        documentId: rut,
+        reason: reason,
+        entryTime: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }),
+        status: 'active',
+        deviceToken: deviceToken
+    });
+    db.ref('visitantes').set(visitors);
+
             
             let miembro = roster.find(m => m.name.toLowerCase().trim() === name.toLowerCase().trim());
             let fechaHoy = new Date().toLocaleDateString('es-CL');
@@ -3004,27 +3020,30 @@ function cambiarEstadoMiembro(id) {
                 return; 
             }
             
-            const sorted = [...activas].sort((a, b) => b.id - a.id);
-            const miRutLocal = (localStorage.getItem('mi_guardia_activa_rut') || '').replace(/[^0-9kK]/g, '').toLowerCase();
-            
-            sorted.forEach(v => {
-                let statusHtml = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-[10px] font-bold">En cuartel</span>`;
-                let reasonHtml = `<span class="text-cyan-300 font-semibold">Guardia</span>`;
-                
-                let rutV = v.documentId.replace(/[^0-9kK]/g, '').toLowerCase();
-                let actionHtml = '';
+                const sorted = [...activas].sort((a, b) => b.id - a.id);
+    const miRutLocal = (localStorage.getItem('mi_guardia_activa_rut') || '').replace(/[^0-9kK]/g, '').toLowerCase();
+    const miDeviceToken = localStorage.getItem('guardia_device_token') || '';
 
-                // SI ES EL DUEÑO DEL CELULAR O SI ES OFICIAL/CAPITÁN PUEDE MARCAR SALIDA
-                // (Los oficiales o capitán pueden usar el botón especial de mando)
-                if ((miRutLocal && rutV === miRutLocal) || true) { // Permitimos la vista de salida y añadimos opción de oficial
-                    actionHtml = `<div class="flex items-center justify-end gap-1.5">`;
-                    if (miRutLocal && rutV === miRutLocal) {
-                        actionHtml += `<button onclick="markDeparture(${v.id})" class="text-rose-400 font-bold bg-rose-950/40 border border-rose-800/40 px-2.5 py-1 rounded-lg hover:bg-rose-900/50">Marcar Salida</button>`;
-                    }
-                    // BOTÓN DE OFICIAL / CAPITÁN PARA FORZAR SALIDA DE EMERGENCIA
-                    actionHtml += `<button onclick="forzarSalidaOficial(${v.id})" title="Forzar salida por Oficialía" class="text-amber-400 bg-amber-950/40 border border-amber-800/40 px-2 py-1 rounded-lg hover:bg-amber-900/50 text-[10px]"><i class="ph ph-shield-warning"></i> Forzar</button>`;
-                    actionHtml += `</div>`;
-                }
+    sorted.forEach(v => {
+        let statusHtml = `<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold px-2.5 py-1 rounded-full">En cuartel</span>`;
+        let reasonHtml = `<span class="text-cyan-300 font-semibold">Guardia</span>`;
+
+        let rutV = (v.documentId || '').replace(/[^0-9kK]/g, '').toLowerCase();
+        const esMismoDispositivo = v.deviceToken
+            ? (miDeviceToken && v.deviceToken === miDeviceToken)
+            : (miRutLocal && rutV === miRutLocal);
+
+        let actionHtml = '<div class="flex items-center justify-end gap-1.5">';
+
+        // 1. BOTÓN DEL PROPIO VOLUNTARIO (SOLO EN EL DISPOSITIVO DONDE SE INSCRIBIÓ)
+        if (esMismoDispositivo) {
+            actionHtml += `<button onclick="markDeparture(${v.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 transition shadow"><i class="ph ph-sign-out"></i> Registrar Salida</button>`;
+        }
+
+        // 2. BOTÓN DE OFICIAL PARA FORZAR SALIDA DE EMERGENCIA (CON CLAVE DE OFICIAL)
+        actionHtml += `<button onclick="forzarSalidaOficial(${v.id})" title="Forzar salida" class="bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 border border-amber-500/30 text-[11px] font-bold px-2 py-1 rounded-lg flex items-center gap-1 transition"><i class="ph ph-shield-warning"></i> Forzar</button>`;
+        actionHtml += '</div>';
+
                 
                 tbody.innerHTML += `<tr class="hover:bg-slate-900"><td class="px-5 py-3.5 font-semibold text-white">${v.fullName}</td><td class="px-5 py-3.5 font-mono text-slate-400">${v.documentId}</td><td class="px-5 py-3.5">${reasonHtml}</td><td class="px-5 py-3.5 text-slate-300">${v.entryTime}</td><td class="px-5 py-3.5 text-center">${statusHtml}</td><td class="px-5 py-3.5 text-right">${actionHtml}</td></tr>`;
             });
@@ -3057,6 +3076,19 @@ window.markDeparture = function(id) {
             const index = visitors.findIndex(v => v.id === id);
             if (index === -1) return;
             const v = visitors[index];
+    const miDeviceToken = localStorage.getItem('guardia_device_token') || '';
+    const miRutLocal = (localStorage.getItem('mi_guardia_activa_rut') || '').replace(/[^0-9kK]/g, '').toLowerCase();
+    const rutV = (v.documentId || '').replace(/[^0-9kK]/g, '').toLowerCase();
+
+    const autorizado = v.deviceToken
+        ? (miDeviceToken && v.deviceToken === miDeviceToken)
+        : (miRutLocal && rutV === miRutLocal);
+
+    if (!autorizado) {
+        alert("⛔ Solo puedes registrar la salida desde el mismo dispositivo con el que ingresaste a la guardia.");
+        return;
+        }
+    
             v.status = 'departed'; v.exitTime = new Date().toLocaleTimeString('es-CL', {hour: '2-digit', minute:'2-digit'});
             db.ref('visitantes').set(visitors);
 
