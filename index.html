@@ -563,6 +563,10 @@
                     <form id="visitorForm" class="space-y-4">
                         <div><label class="block font-semibold mb-1.5 text-slate-300">Nombre Completo</label><input type="text" id="fullName" required placeholder="Ej. Bastian Cuevas" class="w-full px-3.5 py-2.5 border border-slate-700 rounded-xl bg-slate-950 text-white outline-none focus:border-cyan-500" autocomplete="off"></div>
                         <div><label class="block font-semibold mb-1.5 text-slate-300">RUT / DNI</label><input type="text" id="documentId" required placeholder="Ej. 20.646.685-5" oninput="formatearRutInput(this)" class="w-full px-3.5 py-2.5 border border-slate-700 rounded-xl bg-slate-950 text-white outline-none focus:border-cyan-500" autocomplete="off"></div>
+                        <div class="flex items-center gap-2 pt-1">
+                            <input type="checkbox" id="recordarUsuarioGuardia" class="w-4 h-4 rounded border-slate-600 bg-slate-800 text-cyan-500 focus:ring-cyan-500 cursor-pointer">
+                            <label for="recordarUsuarioGuardia" class="text-xs text-slate-300 cursor-pointer select-none">Guardar este usuario en este dispositivo</label>
+                        </div>
                         <button type="submit" id="submitVisitorBtn" class="w-full flex justify-center items-center gap-1.5 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white font-semibold py-3 rounded-xl transition-all shadow-lg shadow-cyan-900/30"><i class="ph ph-check-circle text-base"></i> Registrar Guardia</button>
                     </form>
 
@@ -3003,12 +3007,20 @@ function cambiarEstadoMiembro(id) {
             }
             db.ref('roster').set(roster);
 
-            // GUARDAMOS EL RUT EN ESTE CELULAR COMO EL DUEÑO DE LA GUARDIA ACTIVA
-            localStorage.setItem('mi_guardia_activa_rut', rut);
+                // GUARDAMOS EL RUT EN ESTE CELULAR COMO EL DUEÑO DE LA GUARDIA ACTIVA
+    localStorage.setItem('mi_guardia_activa_rut', rut);
 
-            visitorForm.reset(); 
-            alert("¡Ingreso a Guardia registrado correctamente tras escanear el QR!");
-        }
+    // GUARDAR O LIMPIAR USUARIO RECORDADO EN ESTE DISPOSITIVO
+    const chkRecordar = document.getElementById('recordarUsuarioGuardia');
+    if (chkRecordar && chkRecordar.checked) {
+        localStorage.setItem('guardia_usuario_recordado', JSON.stringify({ name: name, rut: rut }));
+        alert("¡Ingreso a Guardia registrado correctamente tras escanear el QR!");
+    } else {
+        localStorage.removeItem('guardia_usuario_recordado');
+        visitorForm.reset();
+        alert("¡Ingreso a Guardia registrado correctamente tras escanear el QR!");
+    }
+
 
                         function renderVisitors() {
             const tbody = document.getElementById('visitorsTableBody'); if (!tbody) return; tbody.innerHTML = '';
@@ -4440,6 +4452,22 @@ function procesarRegistroGuardiaModal() {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 }       
+            // Restaurar usuario guardado para Guardia en este dispositivo
+(function cargarUsuarioGuardiaRecordado() {
+    try {
+        const guardado = JSON.parse(localStorage.getItem('guardia_usuario_recordado') || 'null');
+        const inputName = document.getElementById('fullName');
+        const inputRut = document.getElementById('documentId');
+        const chkRecordar = document.getElementById('recordarUsuarioGuardia');
+
+        if (guardado && inputName && inputRut) {
+            inputName.value = guardado.name || '';
+            inputRut.value = guardado.rut || '';
+            if (chkRecordar) chkRecordar.checked = true;
+        }
+    } catch (e) {}
+})();
+            
     </script>
 </body>
 </html>
