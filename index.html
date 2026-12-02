@@ -731,11 +731,18 @@
         
         
         <!-- ACCESOS RÁPIDOS DEL BOMBERO -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div onclick="openCalendarView()" class="glass-card rounded-2xl border border-slate-800 p-6 text-center cursor-pointer hover:border-cyan-500/50 transition-all shadow-lg group"><i class="ph ph-calendar-blank text-4xl text-cyan-400 mb-3 group-hover:scale-110 transition-transform"></i><h3 class="font-bold text-sm text-white">Calendario Compañía</h3></div>
             <div onclick="openGuardiasView()" class="glass-card rounded-2xl border border-slate-800 p-6 text-center cursor-pointer hover:border-emerald-500/50 transition-all shadow-lg group"><i class="ph ph-shield-check text-4xl text-emerald-400 mb-3 group-hover:scale-110 transition-transform"></i><h3 class="font-bold text-sm text-white">Guardias Diurnas / Nocturnas</h3></div>
             <div onclick="openResumenMensualView()" class="glass-card rounded-2xl border border-slate-800 p-6 text-center cursor-pointer hover:border-emerald-500/50 transition-all shadow-lg group"><i class="ph ph-clock text-4xl text-emerald-400 mb-3 group-hover:scale-110 transition-transform"></i><h3 class="font-bold text-sm text-white">Mis Horas de Guardia</h3></div>
-        </div>
+      <div onclick="toggleSeccionInformeVoluntario()" class="glass-card rounded-2xl border border-emerald-500/30 hover:border-emerald-400 p-4 text-center cursor-pointer transition relative">
+    <span id="contadorInformesVoluntario" class="absolute top-2 right-2 text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">0</span>
+    <div class="w-10 h-10 mx-auto mb-2 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-xl">
+        <i class="ph ph-file-text"></i>
+    </div>
+    <div class="font-bold text-white text-xs sm:text-sm">Informe Tesorería</div>
+    <div class="text-[10px] text-slate-400 mt-0.5">Ver y descargar PDF</div>
+      </div>  
 
         <!-- HISTORIAL PERSONAL DE ASISTENCIAS / EMERGENCIAS -->
         <div class="glass-card rounded-2xl border border-slate-800 p-5 space-y-3">
@@ -753,13 +760,15 @@
             </div>
         </div>
     </div>
-<!-- SECCIÓN: INFORME TESORERÍA (PARA VOLUNTARIOS) -->
-<div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3 mt-4">
+<!-- SECCIÓN DESPLEGABLE: INFORME TESORERÍA (SOLO PERFIL VOLUNTARIO) -->
+<div id="seccionInformeVoluntario" class="hidden bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3 mt-4">
     <div class="flex items-center justify-between border-b border-slate-800 pb-2">
         <h3 class="font-bold text-emerald-400 text-sm flex items-center gap-2">
             <i class="ph ph-file-text"></i> Informe Tesorería
         </h3>
-        <span id="contadorInformesVoluntario" class="text-[11px] bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold">0 informes</span>
+        <button type="button" onclick="toggleSeccionInformeVoluntario()" class="text-xs text-slate-400 hover:text-white px-2 py-1 rounded-lg bg-slate-800 transition">
+            Cerrar
+        </button>
     </div>
     <p class="text-[11px] text-slate-400">Rendiciones oficiales de Caja Chica y Caja Auxiliar enviadas por Tesorería. Puedes revisar el detalle y descargar cada informe en PDF.</p>
     <div id="listaInformesVoluntario" class="space-y-3">
@@ -4824,7 +4833,7 @@ function renderizarCuentasCompaniaBombero(sesionUsuario) {
 
         if (boletas.length === 0) {
             contenedor.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No tienes comprobantes ni boletas registradas.</p>`;
-            if (contador) contador.textContent = `0 comprobantes`;
+            if (contador) contador.textContent = '0 comprobantes';
             return;
         }
 
@@ -4860,7 +4869,7 @@ function renderizarInformesTesoreriaVoluntario(sesionUsuario) {
         const data = snapshot.val();
         if (!data) {
             contenedor.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No hay informes de tesorería publicados aún.</div>';
-            if (contador) contador.textContent = '0 informes';
+             if (contador) contador.textContent = '0';
             return;
         }
 
@@ -4876,8 +4885,7 @@ function renderizarInformesTesoreriaVoluntario(sesionUsuario) {
         lista.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
 
         if (contador) {
-            contador.textContent = `${lista.length} informe${lista.length === 1 ? '' : 's'}`;
-        }
+            contador.textContent = String(lista.length);
 
         if (lista.length === 0) {
             contenedor.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No tienes informes asignados aún.</div>';
@@ -4948,6 +4956,15 @@ function descargarInformeVoluntarioPDF(key) {
     const inf = informesVoluntarioCache[key];
     descargarInformePDFDesdeObjeto(inf);
 }
+        function toggleSeccionInformeVoluntario() {
+    const seccion = document.getElementById('seccionInformeVoluntario');
+    if (!seccion) return;
+    seccion.classList.toggle('hidden');
+    if (!seccion.classList.contains('hidden')) {
+        seccion.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+ }
+   
 
 // Auto-conectar con la sesión activa del voluntario
 setInterval(() => {
