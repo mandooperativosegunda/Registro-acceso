@@ -4868,8 +4868,8 @@ function renderizarInformesTesoreriaVoluntario(sesionUsuario) {
     db.ref('informes_tesoreria').on('value', snapshot => {
         const data = snapshot.val();
         if (!data) {
-            contenedor.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No hay informes de tesorería publicados aún.</div>';
-             if (contador) contador.textContent = '0';
+            contenedor.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No tienes informes asignados aún.</div>';
+            if (contador) contador.textContent = '0';
             return;
         }
 
@@ -4886,57 +4886,70 @@ function renderizarInformesTesoreriaVoluntario(sesionUsuario) {
 
         if (contador) {
             contador.textContent = String(lista.length);
+        }
 
         if (lista.length === 0) {
             contenedor.innerHTML = '<div class="text-center text-slate-500 text-xs py-4">No tienes informes asignados aún.</div>';
             return;
         }
 
-  contenedor.innerHTML = lista.map(inf => {
-    const esAux = inf.fondo === 'caja_auxiliar';
-    const badgeColor = esAux
-      ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
-      : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30';
+        contenedor.innerHTML = lista.map(inf => {
+            const esAux = inf.fondo === 'caja_auxiliar';
+            const badgeColor = esAux
+                ? 'bg-amber-500/10 text-amber-300 border-amber-500/30'
+                : 'bg-cyan-500/10 text-cyan-300 border-cyan-500/30';
 
-    const filasDetalle = (inf.items || []).map(it => `
-      <tr class="border-b border-slate-800/60">
-        <td class="py-1.5 text-slate-400 whitespace-nowrap">${it.fecha || ''}</td>
-        <td class="py-1.5 text-slate-200">${it.descripcion || ''}</td>
-        <td class="py-1.5 text-right font-bold ${it.tipo === 'Ingreso' ? 'text-emerald-400' : 'text-rose-400'}">${it.tipo === 'Ingreso' ? '+' : '-'}$${Number(it.monto || 0).toLocaleString('es-CL')}</td>
-      </tr>
-    `).join('');
+            const filasDetalle = (inf.items || []).map(it => `
+                <tr class="border-b border-slate-800/60">
+                    <td class="py-1.5 text-slate-400 whitespace-nowrap">${it.fecha || ''}</td>
+                    <td class="py-1.5 text-slate-200">${it.descripcion || ''}</td>
+                    <td class="py-1.5 text-right font-bold ${it.tipo === 'Ingreso' ? 'text-emerald-400' : 'text-rose-400'}">$${Number(it.monto || 0).toLocaleString('es-CL')}</td>
+                </tr>
+            `).join('');
 
-    return `
-      <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
-        <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-2">
-          <div>
-            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${badgeColor}">${esAux ? 'Caja Auxiliar' : 'Tesorería'}</span>
-            <h4 class="font-bold text-white text-xs sm:text-sm mt-1">${inf.titulo || 'Informe'}</h4>
-            <div class="text-[10px] text-slate-400">Emitido: ${inf.fechaEmision || ''}</div>
-          </div>
-          <button type="button" onclick="descargarInformeVoluntarioPDF('${inf.key}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold flex items-center gap-1"> <i class="ph ph-download-simple"></i> Descargar PDF </button> </div> <div class="grid grid-cols-3 gap-2 text-center text-[11px]"> <div class="bg-slate-900 rounded-lg p-1.5"> <span class="block text-[9px] text-slate-400">Ingresos</span> <strong class="text-emerald-400">$${Number(inf.totalIngresos || 0).toLocaleString('es-CL')}</strong>
-          </div>
-          <div class="bg-slate-900 rounded-lg p-1.5">
-            <span class="block text-[9px] text-slate-400">Egresos</span>
-            <strong class="text-rose-400">$${Number(inf.totalEgresos || 0).toLocaleString('es-CL')}</strong>
-           </div>
-        </div>
-        <div class="overflow-x-auto max-h-48">
-          <table class="w-full text-left text-[11px]">
-            <thead>
-              <tr class="border-b border-slate-800 text-slate-400 text-[9px] uppercase">
-                <th class="py-1">Fecha</th>
-                <th class="py-1">Detalle</th>
-                <th class="py-1 text-right">Monto</th>
-              </tr>
-            </thead>
-            <tbody>${filasDetalle}</tbody>
-          </table>
-        </div>
-      </div>
-    `;
-  }).join('');
-
+            return `
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 space-y-2.5">
+                    <div class="flex flex-wrap items-start justify-between gap-2 border-b border-slate-800 pb-2">
+                        <div>
+                            <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded border ${badgeColor}">${esAux ? 'Caja Auxiliar' : 'Tesorería General'}</span>
+                            <h4 class="font-bold text-white text-xs sm:text-sm mt-1">${inf.titulo || 'Informe de Tesorería'}</h4>
+                            <div class="text-[10px] text-slate-400">Emitido: ${inf.fechaEmision || ''}</div>
+                        </div>
+                        <button type="button" onclick="descargarInformeVoluntarioPDF('${inf.key}')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-semibold">
+                            Descargar PDF
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2 text-center">
+                        <div class="bg-slate-900 rounded-lg p-1.5">
+                            <span class="block text-[9px] text-slate-400">Ingresos</span>
+                            <strong class="text-emerald-400 text-xs">$${Number(inf.totalIngresos || 0).toLocaleString('es-CL')}</strong>
+                        </div>
+                        <div class="bg-slate-900 rounded-lg p-1.5">
+                            <span class="block text-[9px] text-slate-400">Egresos</span>
+                            <strong class="text-rose-400 text-xs">$${Number(inf.totalEgresos || 0).toLocaleString('es-CL')}</strong>
+                        </div>
+                        <div class="bg-slate-900 rounded-lg p-1.5">
+                            <span class="block text-[9px] text-slate-400">Balance</span>
+                            <strong class="text-cyan-400 text-xs">$${Number(inf.balance || 0).toLocaleString('es-CL')}</strong>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto max-h-48">
+                        <table class="w-full text-left text-[11px]">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 text-[9px] uppercase">
+                                    <th class="py-1">Fecha</th>
+                                    <th class="py-1">Detalle</th>
+                                    <th class="py-1 text-right">Monto</th>
+                                </tr>
+                            </thead>
+                            <tbody>${filasDetalle}</tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    });
+}
 
 function descargarInformeVoluntarioPDF(key) {
     const inf = informesVoluntarioCache[key];
