@@ -3994,16 +3994,32 @@ function cargarMatrizCuotas() {
         return;
     }
 
-    const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        const meses = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+    const anioActual = new Date().getFullYear().toString();
 
     if (typeof db !== 'undefined') {
-        db.ref('tesoreria_cuotas').once('value').then(snapshot => {
-            const dataCuotas = snapshot.val() || {};
-            renderizarFilasMatrizPorRut(roster, meses, dataCuotas);
+        db.ref(`tesoreria_cuotas/${anioActual}`).once('value').then(snapshot => {
+            const dataAnio = snapshot.val();
+            if (dataAnio) {
+                renderizarFilasMatrizParRut(roster, meses, dataAnio);
+            } else {
+                // Migración automática única si había cuotas guardadas sin año
+                db.ref('tesoreria_cuotas').once('value').then(rootSnap => {
+                    const rootData = rootSnap.val() || {};
+                    const migrado = {};
+                    Object.keys(rootData).forEach(k => {
+                        if (!/^\d{4}$/.test(k)) migrado[k] = rootData[k];
+                    });
+                    if (Object.keys(migrado).length > 0) {
+                        db.ref(`tesoreria_cuotas/${anioActual}`).set(migrado);
+                    }
+                    renderizarFilasMatrizParRut(roster, meses, migrado);
+                });
+            }
         });
     } else {
-        renderizarFilasMatrizPorRut(roster, meses, {});
-    }
+        renderizarFilasMatrizParRut(roster, meses, {});
+    } 
 }
 
 function renderizarFilasMatrizPorRut(rosterList, meses, dataCuotas) {
@@ -4071,6 +4087,7 @@ function alternarEstadoCuotaPorRut(rutLimpio, mes) {
 // 1. Maneja el clic directo en la casilla de un mes
 // 1. Menú de selección al hacer clic en el botón del mes
 function cambiarEstadoCuotaDirecto(nombreVoluntario, rutVoluntario, rutLimpio, mes) {
+    const anioActual = new Date().getFullYear().toString();
     if (typeof db === 'undefined') {
         alert("Error: Base de datos no inicializada.");
         return;
@@ -4106,7 +4123,8 @@ function cambiarEstadoCuotaDirecto(nombreVoluntario, rutVoluntario, rutLimpio, m
         // Opción Deudor / Pendiente -> Marca rojo y notifica al perfil del voluntario
         const mensajeDeuda = `Estimado(a) ${nombreVoluntario}, se le notifica que su cuota del mes de ${mes.toUpperCase()} se encuentra PENDIENTE de pago. Por favor regularizar con Tesorería.`;
         
-        db.ref(`tesoreria_cuotas/${rutLimpio}/mesesDetalle/${mes}`).set('deudor')
+        db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}/mesesDetalle/${mes}`).set('deudor')
+
             .then(() => {
                 // Envía la notificación de deuda al buzón del voluntario
                 return db.ref('buzon_mensajes').push({
@@ -4129,7 +4147,7 @@ function cambiarEstadoCuotaDirecto(nombreVoluntario, rutVoluntario, rutLimpio, m
     } 
     else if (opcion === '3') {
         // Opción Neutro -> Restablece el mes
-        db.ref(`tesoreria_cuotas/${rutLimpio}/mesesDetalle/${mes}`).set('neutro')
+        db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}/mesesDetalle/${mes}`).set('neutro')
             .then(() => {
                 actualizarBotonDOM(rutLimpio, mes, 'neutro');
             })
@@ -4145,6 +4163,7 @@ function cambiarEstadoCuotaDirecto(nombreVoluntario, rutVoluntario, rutLimpio, m
 
 // 2. Procesa cobro, boleta y registro financiero (Para la opción 1: Pagado)
 function procesarPagoIndividualMes(nombreVoluntario, rutVoluntario, rutLimpio, mes, firmaTesorero) {
+    const anioActual = new Date().getFullYear().toString();
     const mesNombre = mes.toUpperCase();
     const montoUnico = typeof montoCuotaGlobal !== 'undefined' ? montoCuotaGlobal : 4000;
     const fechaActual = new Date().toLocaleDateString('es-CL');
@@ -4159,9 +4178,10 @@ function procesarPagoIndividualMes(nombreVoluntario, rutVoluntario, rutLimpio, m
                           `Firma Tesorería: ${firmaTesorero}\n` +
                           `----------------------------------------`;
 
-    db.ref(`tesoreria_cuotas/${rutLimpio}/mesesDetalle/${mes}`).set('pagado')
-        .then(() => {
-            return db.ref(`tesoreria_cuotas/${rutLimpio}`).update({
+ db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}/mesesDetalle/${mes}`).set('pagado')
+    .then(() => {
+        return db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}`).update({
+
                 nombre: nombreVoluntario,
                 rut: rutVoluntario,
                 ultimaActualizacion: fechaActual
