@@ -4918,8 +4918,8 @@ function renderizarInformesTesoreriaVoluntario(sesionUsuario) {
           </div>
           <div class="bg-slate-900 rounded-lg p-1.5">
             <span class="block text-[9px] text-slate-400">Egresos</span>
-            <strong class="text-rose-400">$${Number(inf.totalEgresos \vert{}\vert{} 0).toLocaleString('es-CL')}</strong> </div> <div class="bg-slate-900 rounded-lg p-1.5"> <span class="block text-[9px] text-slate-400">Balance</span> <strong class="text-cyan-300">$${Number(inf.saldoNeto || 0).toLocaleString('es-CL')}</strong>
-          </div>
+            <strong class="text-rose-400">$${Number(inf.totalEgresos || 0).toLocaleString('es-CL')}</strong>
+           </div>
         </div>
         <div class="overflow-x-auto max-h-48">
           <table class="w-full text-left text-[11px]">
