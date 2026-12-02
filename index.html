@@ -864,9 +864,11 @@
                 <form id="formBoletaLibre" onsubmit="emitirYGuardarBoleta(event)">
                     <div class="mb-3">
                         <label class="block text-slate-300 mb-1 font-semibold text-sm">Seleccionar Voluntario</label>
-                        <select id="boletaVoluntarioSelect" required onchange="cargarDatosVoluntarioBoleta()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white">
+                        <select id="boletaVoluntarioSelect" required onchange="cargarDatosVoluntarioBoleta()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
                             <option value="">-- Seleccione Voluntario --</option>
+                            <option value="EXTERNO_OTRO">Ingreso por Arriendo / Externo / Otro</option>
                         </select>
+
                     </div>
 
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
@@ -3929,14 +3931,19 @@ document.addEventListener("DOMContentLoaded", () => {
 function cargarSelectVoluntariosBoleta() {
     const select = document.getElementById('boletaVoluntarioSelect');
     if (!select) return;
-    select.innerHTML = '<option value="">-- Seleccione Voluntario --</option>';
-    
+    select.innerHTML = `
+        <option value="">-- Seleccione Voluntario --</option>
+        <option value="EXTERNO_OTRO">Ingreso por Arriendo / Externo / Otro</option>
+    `;
+
     if (typeof roster !== 'undefined' && Array.isArray(roster)) {
         roster.forEach(v => {
-            const opt = document.createElement('option');
-            opt.value = v.name;
-            opt.textContent = `${v.name} (RUT: ${v.rut || 'No reg.'})`;
-            select.appendChild(opt);
+            if (v.name) {
+                const opt = document.createElement('option');
+                opt.value = v.name;
+                opt.textContent = `${v.name} (RUT: ${v.rut || 'No reg.'})`;
+                select.appendChild(opt);
+            }
         });
     }
 }
@@ -3949,15 +3956,31 @@ function cargarDatosVoluntarioBoleta() {
     if (!nombreSel) {
         inputNombre.value = '';
         inputRut.value = '';
+        inputNombre.readOnly = true;
+        inputRut.readOnly = true;
+        return;
+    }
+
+    if (nombreSel === 'EXTERNO_OTRO') {
+        inputNombre.value = '';
+        inputRut.value = '';
+        inputNombre.readOnly = false;
+        inputRut.readOnly = false;
+        inputNombre.placeholder = 'Ej. Arriendo Salón / Nombre Arrendatario';
+        inputRut.placeholder = 'Opcional (Ej. 12.345.678-9 o S/R)';
+        inputNombre.focus();
         return;
     }
 
     const voluntario = roster.find(v => v.name === nombreSel);
+    inputNombre.readOnly = true;
+    inputRut.readOnly = true;
     if (voluntario) {
         inputNombre.value = voluntario.name || '';
         inputRut.value = voluntario.rut || 'RUT No registrado';
     }
 }
+
 
 function verificarConceptoPersonalizado(selectObj) {
     const customInput = document.getElementById('boletaConceptoPersonalizado');
