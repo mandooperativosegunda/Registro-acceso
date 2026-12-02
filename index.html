@@ -5056,11 +5056,52 @@ function guardarPerfilUsuario(event) {
         location.reload();
     }
 }
+function configurarVistaSegunRol(usuario) {
+  if (!usuario) return;
 
+  const cargoNorm = (usuario.cargo || 'Bombero')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .trim();
+
+  const esTesorero = cargoNorm.includes('tesorer');
+  const volView = document.getElementById('voluntarioRasoView');
+  const bloqueVol = document.getElementById('bloqueVoluntarioRaso');
+  const secInformeVol = document.getElementById('seccionInformeVoluntario');
+  const modTesoreria = document.getElementById('moduloTesoreria');
+  const tesView = document.getElementById('tesoreroView');
+
+  if (esTesorero) {
+    if (volView) volView.classList.remove('hidden');
+    if (bloqueVol) bloqueVol.classList.add('hidden');
+    if (secInformeVol) secInformeVol.classList.add('hidden');
+    if (modTesoreria) modTesoreria.classList.remove('hidden');
+    if (tesView) tesView.classList.remove('hidden');
+
+    if (typeof cargarVoluntariosEnTesoreria === 'function') cargarVoluntariosEnTesoreria();
+    if (typeof cargarDatosTesoreria === 'function') cargarDatosTesoreria();
+    if (typeof cargarMatrizCuotas === 'function') cargarMatrizCuotas();
+  } else {
+    if (modTesoreria) modTesoreria.classList.add('hidden');
+    if (tesView) tesView.classList.add('hidden');
+
+    if (cargoNorm === 'bombero' || cargoNorm.includes('voluntario')) {
+      if (volView) volView.classList.remove('hidden');
+      if (bloqueVol) bloqueVol.classList.remove('hidden');
+      if (secInformeVol) secInformeVol.classList.add('hidden'); // se abre al pulsar su botón
+      if (typeof renderPortalBomberoActivo === 'function') renderPortalBomberoActivo(usuario);
+      if (typeof renderizarInformesTesoreriaVoluntario === 'function') {
+        renderizarInformesTesoreriaVoluntario(usuario);
+      }
+    }
+  }
+}
+        
         // Aplicar roles y permisos de forma dinámica según el cargo actual del usuario
 function aplicarRolesYPermisosDinamicos(usuario) {
     if (!usuario) return;
-
+if (typeof configurarVistaSegunRol === 'function') configurarVistaSegunRol(usuario);
    const cargo = (usuario.cargo || 'Bombero').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
     
     // Contenedores principales de vistas
@@ -5092,7 +5133,12 @@ function aplicarRolesYPermisosDinamicos(usuario) {
      const panelT2 = document.getElementById('tenienteSegundoView');
      if (panelT2) panelT2.classList.remove('hidden');
  }
+  if (typeof configurarVistaSegunRol === 'function') {
+    configurarVistaSegunRol(usuario);
+  }
 }
+        
+        
         // --- FUNCION CENTRAL PARA LIMPIAR Y CAMBIAR DE VISTA ---
 function mostrarVista(idVista) {
     if (typeof hideAllViews === 'function') {
