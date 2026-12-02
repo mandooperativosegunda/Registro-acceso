@@ -4131,28 +4131,41 @@ function cambiarEstadoCuotaDirecto(nombreVoluntario, rutVoluntario, rutLimpio, m
 
             return refMes.set(nuevoEstado).then(() => {
                 // Si estaba en verde ('pagado'), restamos el monto de caja y borramos el monto guardado del mes
-                if (estadoAnterior === 'pagado') {
-                    const montoARestar = montoGuardado || (typeof montoCuotaGlobal !== 'undefined' ? montoCuotaGlobal : 4000);
-                    const fechaActual = new Date().toLocaleDateString('es-CL');
-                    const sesionActual = JSON.parse(localStorage.getItem('active_user_session'));
-                    const registradoPor = sesionActual ? (sesionActual.nombre || sesionActual.name) : 'Tesorero';
-
-                    const registroReversa = {
-                        id: Date.now(),
-                        fecha: fechaActual,
-                        hora: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }),
-                        tipo: 'egreso',
-                        categoria: 'Anulación Cuota',
-                        descripcion: `Reversa Cuota (${mes.toUpperCase()}) - ${nombreVoluntario}`,
-                        voluntario: nombreVoluntario,
-                        monto: montoARestar,
-                        registradoPor: registradoPor
-                    };
-
+                                if (estadoAnterior === 'pagado') {
+                    const descBuscada = `Pago Cuota (${mes.toUpperCase()}) - ${nombreVoluntario}`;
                     refMontoMes.remove();
-                    db.ref('tesoreria').push(registroReversa);
-                    return db.ref('historialMovimientos').push(registroReversa);
+
+                    // 1. Elimina el ingreso en el nodo 'tesoreria' (actualiza Caja Chica e Ingresos sin tocar Egresos)
+                    const p1 = db.ref('tesoreria').once('value').then(snap => {
+                        const updates = {};
+                        snap.forEach(child => {
+                            const val = child.val();
+                            if (val && val.tipo === 'ingreso' && val.descripcion === descBuscada) {
+                                updates[child.key] = null;
+                            }
+                        });
+                        if (Object.keys(updates).length > 0) {
+                            return db.ref('tesoreria').update(updates);
+                        }
+                    });
+
+                    // 2. Elimina también el registro del historial visual
+                    const p2 = db.ref('historialMovimientos').once('value').then(snap => {
+                        const updates = {};
+                        snap.forEach(child => {
+                            const val = child.val();
+                            if (val && val.tipo === 'ingreso' && val.descripcion === descBuscada) {
+                                updates[child.key] = null;
+                            }
+                        });
+                        if (Object.keys(updates).length > 0) {
+                            return db.ref('historialMovimientos').update(updates);
+                        }
+                    });
+
+                    return Promise.all([p1, p2]);
                 }
+
             });
         }).then(() => {
             if (opcion === '2') {
