@@ -4119,14 +4119,44 @@ function cambiarEstadoCuotaDirecto(nombreVoluntario, rutVoluntario, rutLimpio, m
         }
         procesarPagoIndividualMes(nombreVoluntario, rutVoluntario, rutLimpio, mes, firmaTesorero);
     } 
-    else if (opcion === '2') {
-        // Opción Deudor / Pendiente -> Marca rojo y notifica al perfil del voluntario
-        const mensajeDeuda = `Estimado(a) ${nombreVoluntario}, se le notifica que su cuota del mes de ${mes.toUpperCase()} se encuentra PENDIENTE de pago. Por favor regularizar con Tesorería.`;
-        
-        db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}/mesesDetalle/${mes}`).set('deudor')
+        else if (opcion === '2' || opcion === '3') {
+        const nuevoEstado = opcion === '2' ? 'deudor' : 'neutro';
+        const refMes = db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}/mesesDetalle/${mes}`);
+        const refMontoMes = db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}/montosDetalle/${mes}`);
 
-            .then(() => {
-                // Envía la notificación de deuda al buzón del voluntario
+        // 1. Revisamos si antes estaba 'pagado' para descontar el dinero
+        Promise.all([refMes.once('value'), refMontoMes.once('value')]).then(([snapEstado, snapMonto]) => {
+            const estadoAnterior = snapEstado.val();
+            const montoGuardado = snapMonto.val();
+
+            return refMes.set(nuevoEstado).then(() => {
+                // Si estaba en verde ('pagado'), restamos el monto de caja y borramos el monto guardado del mes
+                if (estadoAnterior === 'pagado') {
+                    const montoARestar = montoGuardado || (typeof montoCuotaGlobal !== 'undefined' ? montoCuotaGlobal : 4000);
+                    const fechaActual = new Date().toLocaleDateString('es-CL');
+                    const sesionActual = JSON.parse(localStorage.getItem('active_user_session'));
+                    const registradoPor = sesionActual ? (sesionActual.nombre || sesionActual.name) : 'Tesorero';
+
+                    const registroReversa = {
+                        id: Date.now(),
+                        fecha: fechaActual,
+                        hora: new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit' }),
+                        tipo: 'egreso',
+                        categoria: 'Anulación Cuota',
+                        descripcion: `Reversa Cuota (${mes.toUpperCase()}) - ${nombreVoluntario}`,
+                        voluntario: nombreVoluntario,
+                        monto: montoARestar,
+                        registradoPor: registradoPor
+                    };
+
+                    refMontoMes.remove();
+                    db.ref('tesoreria').push(registroReversa);
+                    return db.ref('historialMovimientos').push(registroReversa);
+                }
+            });
+        }).then(() => {
+            if (opcion === '2') {
+                const mensajeDeuda = `Estimado(a) ${nombreVoluntario}, se le notifica que su cuota del mes de ${mes.toUpperCase()} se encuentra PENDIENTE de pago.`;
                 return db.ref('buzon_mensajes').push({
                     destinatario: nombreVoluntario,
                     rutDestinatario: rutLimpio,
@@ -4135,28 +4165,19 @@ function cambiarEstadoCuotaDirecto(nombreVoluntario, rutVoluntario, rutLimpio, m
                     mensaje: mensajeDeuda,
                     fecha: new Date().toLocaleDateString('es-CL')
                 });
-            })
-            .then(() => {
-                actualizarBotonDOM(rutLimpio, mes, 'deudor');
-                alert(`Cuota de ${mes.toUpperCase()} marcada como PENDIENTE (Rojo) y notificada al perfil de ${nombreVoluntario}.`);
-            })
-            .catch(error => {
-                console.error("Error al registrar deuda:", error);
-                alert("Error al actualizar el estado en la base de datos.");
-            });
-    } 
-    else if (opcion === '3') {
-        // Opción Neutro -> Restablece el mes
-        db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}/mesesDetalle/${mes}`).set('neutro')
-            .then(() => {
-                actualizarBotonDOM(rutLimpio, mes, 'neutro');
-            })
-            .catch(error => {
-                console.error("Error al restablecer estado:", error);
-                alert("Error al actualizar el estado en la base de datos.");
-            });
-    } 
-    else {
+            }
+        }).then(() => {
+            actualizarBotonDOM(rutLimpio, mes, nuevoEstado);
+            if (opcion === '2') {
+                alert(`Cuota de ${mes.toUpperCase()} marcada como PENDIENTE (Rojo) y notificada al voluntario.`);
+            } else {
+                alert(`Cuota de ${mes.toUpperCase()} restablecida a NEUTRO.`);
+            }
+        }).catch(error => {
+            console.error("Error al actualizar estado:", error);
+            alert("Error al actualizar el estado en la base de datos.");
+        });
+    } else {
         alert("Opción no válida. Debe ingresar 1, 2 o 3.");
     }
 }
@@ -4186,6 +4207,7 @@ function procesarPagoIndividualMes(nombreVoluntario, rutVoluntario, rutLimpio, m
                 rut: rutVoluntario,
                 ultimaActualizacion: fechaActual
             });
+db.ref(`tesoreria_cuotas/${anioActual}/${rutLimpio}/montosDetalle/${mes}`).set(montoUnico);
         })
         .then(() => {
             return db.ref('buzon_mensajes').push({
