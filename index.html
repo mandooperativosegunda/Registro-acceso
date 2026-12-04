@@ -2932,17 +2932,23 @@ function cambiarEstadoMiembro(id) {
 function abrirMiFichaPersonal() {
     const user = JSON.parse(localStorage.getItem('active_user_session'));
     if (!user) return;
-    const miRegistro = roster.find(m =>
-        (user.memberId && m.id === user.memberId) ||
-        (user.rut && m.rut === user.rut) ||
-        (user.name && m.name && m.name.trim().toLowerCase() === user.name.trim().toLowerCase())
-    );
+    const uNombre = (user.nombre || user.name || user.usuario || '').trim().toLowerCase();
+    const uRut = (user.rut || '').replace(/\./g, '').trim().toLowerCase();
+    const miRegistro = roster.find(m => {
+        const mNombre = (m.name || m.nombre || '').trim().toLowerCase();
+        const mRut = (m.rut || '').replace(/\./g, '').trim().toLowerCase();
+        return (user.memberId && m.id === user.memberId) ||
+               (user.id && m.id === user.id) ||
+               (uRut && mRut && uRut === mRut) ||
+               (uNombre && mNombre && (mNombre === uNombre || mNombre.includes(uNombre) || uNombre.includes(mNombre)));
+    });
     if (!miRegistro) {
-        alert('No se encontró tu ficha vinculada en el registro de compañía.');
+        alert('No se encontró tu ficha vinculada (' + (uNombre || 'sin nombre') + ').');
         return;
     }
     openFichaDetail(miRegistro.id);
 }
+
         
         function descargarFichaVoluntarioPdf() {
             const m = roster.find(x => x.id === selectedFichaIdForPdf); if(!m) return;
