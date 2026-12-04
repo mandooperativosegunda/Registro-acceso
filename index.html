@@ -5261,7 +5261,7 @@ const TODAS_LAS_SUBVISTAS = [
     'guardiasView', 'rosterView', 'liveHoursView', 'fichasView',
     'resumenMensualView', 'eppVoluntariosView', 'bodegaEppView',
     'certificadosView', 'carroInventoryView', 'cuartelInventoryView',
-    'novedadesView', 'solicitudesPermisosView', 'calendarView', 'remersionView'
+    'novedadesView', 'calendarView', 'remersionView'
 ];
 
 function ocultarTodasLasSubvistas(exceptoId = null) {
@@ -5275,7 +5275,6 @@ function ocultarTodasLasSubvistas(exceptoId = null) {
     });
 }
 
-// Helper universal para abrir cualquier sub-vista sacándola de contenedores ocultos
 function abrirSubVistaUniversal(idVista) {
     window._vistaSecundariaActiva = idVista;
     ['capitanTenientePrimeroView', 'tenienteSegundoView', 'tenienteTerceroView', 'ayudanteView'].forEach(id => {
@@ -5285,9 +5284,7 @@ function abrirSubVistaUniversal(idVista) {
             p.style.removeProperty('display');
         }
     });
-    if (typeof hideAllViews === 'function') {
-        hideAllViews();
-    }
+    if (typeof hideAllViews === 'function') hideAllViews();
     ocultarTodasLasSubvistas(idVista);
 
     const vistaDestino = document.getElementById(idVista);
@@ -5302,7 +5299,6 @@ function abrirSubVistaUniversal(idVista) {
     }
 }
 
-// Adaptadores para limpiar la pantalla desde las tarjetas existentes
 function openGuardiasView() {
     abrirSubVistaUniversal('guardiasView');
     if (typeof renderGuardias === 'function') renderGuardias();
@@ -5317,23 +5313,68 @@ function openRosterView() { abrirSubVistaUniversal('rosterView'); }
 function openLiveHoursView() { abrirSubVistaUniversal('liveHoursView'); }
 function openFichasView() { abrirSubVistaUniversal('fichasView'); }
 
-// Adaptadores para Calendario (visible para Mando y Voluntarios), Auditoría y Solicitudes
+// Calendario visible para toda la compañía y botón Agendar Evento visible para el Capitán
 function openCalendarView() {
     abrirSubVistaUniversal('calendarView');
+    if (Array.isArray(calendarEvents)) {
+        calendarEvents.forEach(ev => {
+            if (!ev.visibility || ev.visibility === 'capitan' || ev.visibility === 'mando') {
+                ev.visibility = 'todos';
+            }
+        });
+    }
     if (typeof renderCalendar === 'function') renderCalendar();
+    if (typeof renderDayEvents === 'function') renderDayEvents();
 }
 
+// Auditoría de Liberaciones
 function openRemersionView() {
     abrirSubVistaUniversal('remersionView');
+    if (typeof renderRemersionesLog === 'function') renderRemersionesLog();
     if (typeof renderRemersion === 'function') renderRemersion();
 }
 
-function openGestionSolicitudesView() {
-    abrirSubVistaUniversal('solicitudesPermisosView');
-    if (typeof renderSolicitudesPermisos === 'function') renderSolicitudesPermisos();
+// Gestión de Solicitudes: abre #gestionSolicitudesModal sin recargar la página
+function openGestionSolicitudesView(e) {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    const tbody = document.getElementById('solicitudesTableBody');
+    if (tbody) {
+        tbody.innerHTML = '';
+        if (!Array.isArray(solicitudesPermisos) || solicitudesPermisos.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="5" class="px-3.5 py-4 text-center text-slate-500">Sin solicitudes pendientes</td></tr>';
+        } else {
+            solicitudesPermisos.forEach(sol => {
+                const estadoBadge = sol.status === 'Pendiente'
+                    ? '<span class="bg-amber-500/20 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded text-[10px]">Pendiente</span>'
+                    : '<span class="bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded text-[10px]">Aprobada</span>';
+                tbody.innerHTML += `<tr class="hover:bg-slate-900">
+                    <td class="px-3.5 py-2.5 font-mono text-slate-400 whitespace-nowrap">${sol.fecha || ''}</td>
+                    <td class="px-3.5 py-2.5 font-bold text-white">${sol.nombreBombero || ''}</td>
+                    <td class="px-3.5 py-2.5"><strong class="text-cyan-300">${sol.tipo || ''}</strong><div class="text-[11px] text-slate-400">${sol.detalle || ''}</div></td>
+                    <td class="px-3.5 py-2.5 text-center">${estadoBadge}</td>
+                    <td class="px-3.5 py-2.5 text-right space-x-1">
+                        <button type="button" onclick="descargarSolicitudPdf(${sol.id})" class="bg-cyan-600 hover:bg-cyan-500 text-white px-2.5 py-1 rounded text-xs">PDF</button>
+                        ${sol.status === 'Pendiente' ? `<button type="button" onclick="aprobarSolicitud(${sol.id})" class="bg-emerald-600 hover:bg-emerald-500 text-white px-2.5 py-1 rounded text-xs">Aprobar</button>` : ''}
+                    </td>
+                </tr>`;
+            });
+        }
+    }
+    const modal = document.getElementById('gestionSolicitudesModal');
+    if (modal) {
+        modal.classList.remove('hidden');
+        modal.style.setProperty('display', 'flex', 'important');
+    }
 }
 
-// Adaptadores para Inventarios Material Menor (B-2, BX-2, RH-2, Bodega) y Cuartel (Inmuebles, Aseo)
+function closeGestionSolicitudesView() {
+    const modal = document.getElementById('gestionSolicitudesModal');
+    if (modal) {
+        modal.classList.add('hidden');
+        modal.style.removeProperty('display');
+    }
+}
+
 function openCarro(code) {
     currentCarro = code;
     abrirSubVistaUniversal('carroInventoryView');
@@ -5358,13 +5399,11 @@ function backToCuartelMenu() {
     if (typeof hideAllViews === 'function') hideAllViews();
 }
 
-// Adaptador para Libro de Novedades
 function openVerNovedadesView() {
     abrirSubVistaUniversal('novedadesView');
     if (typeof renderNovedades === 'function') renderNovedades();
 }
 
-// --- CONTROL DEL MODAL DE REGISTRO DE GUARDIA ---
 function toggleModalRegistroGuardia() {
     const modal = document.getElementById('modalRegistroGuardia');
     if (modal) modal.classList.toggle('hidden');
@@ -5390,13 +5429,64 @@ function mostrarVista(idVista) {
     abrirSubVistaUniversal(idVista);
 }
 
-// Vigilante continuo: mantiene ocultas las sub-vistas inactivas y visible el botón de Calendario para todos
+// Interceptar Solicitudes para evitar recargas de página
+document.addEventListener('click', (e) => {
+    const btnSol = e.target.closest('#btnGestionSolicitudes, [onclick*="openGestionSolicitudesView"]');
+    if (btnSol) {
+        e.preventDefault();
+        e.stopPropagation();
+        openGestionSolicitudesView(e);
+    }
+}, true);
+
+// Vigilante continuo: sub-vistas + permisos del Capitán tras recarga + Agendar Evento + visibilidad global de eventos
 setInterval(() => {
     ocultarTodasLasSubvistas(window._vistaSecundariaActiva || null);
+
     const btnCal = document.getElementById('menuCalendarContainer');
     if (btnCal) btnCal.classList.remove('hidden');
-}, 350);
 
+    if (Array.isArray(calendarEvents)) {
+        let huboCambioVisibilidad = false;
+        calendarEvents.forEach(ev => {
+            if (!ev.visibility || ev.visibility === 'capitan' || ev.visibility === 'mando') {
+                ev.visibility = 'todos';
+                huboCambioVisibilidad = true;
+            }
+        });
+        if (huboCambioVisibilidad && typeof db !== 'undefined') {
+            db.ref('calendario').set(calendarEvents);
+        }
+    }
+
+    try {
+        const raw = localStorage.getItem('active_user_session');
+        if (!raw) return;
+        const u = JSON.parse(raw);
+        const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
+
+        if (c.includes('capitan')) {
+            [
+                'menuBloqueadosContainer', 'menuRemersionContainer',
+                'menuPdfContainer', 'btnEdicionGlobal', 'btnCierreAnio',
+                'guardiaBanner', 'btnGestionSolicitudes'
+            ].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.remove('hidden');
+            });
+
+            const calView = document.getElementById('calendarView');
+            if (calView) {
+                calView.querySelectorAll('button').forEach(b => {
+                    if (b.textContent && b.textContent.includes('Agendar')) {
+                        b.classList.remove('hidden');
+                        b.style.removeProperty('display');
+                    }
+                });
+            }
+        }
+    } catch (e) {}
+}, 350);
 
             // Restaurar usuario guardado para Guardia en este dispositivo
 (function cargarUsuarioGuardiaRecordado() {
