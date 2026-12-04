@@ -5330,23 +5330,55 @@ function openCalendarView() {
 // Auditoría de Liberaciones
 function openRemersionView() {
     abrirSubVistaUniversal('remersionView');
+    const remView = document.getElementById('remersionView');
+    if (remView) {
+        if (remView.parentElement !== document.body && document.getElementById('voluntarioRasoView')?.parentElement) {
+            document.getElementById('voluntarioRasoView').parentElement.appendChild(remView);
+        }
+        remView.classList.remove('hidden');
+        remView.style.setProperty('display', 'block', 'important');
+    }
     if (typeof renderRemersionesLog === 'function') renderRemersionesLog();
     if (typeof renderRemersion === 'function') renderRemersion();
 }
 
-// Edición Global de Fichas: asegura que su modal padre se abra por encima de todo
-const _origAbrirEditorGlobalFichas = typeof abrirEditorGlobalFichas === 'function' ? abrirEditorGlobalFichas : null;
+// Edición Global de Fichas: renderiza directamente los formularios y abre el modal sin bucle
 function abrirEditorGlobalFichas() {
-    if (_origAbrirEditorGlobalFichas) _origAbrirEditorGlobalFichas();
-    const cont = document.getElementById('contenedorFormulariosGlobales');
-    if (cont) {
-        let modal = cont.closest('.fixed') || cont.parentElement?.parentElement;
+    if (typeof roster === 'undefined' || !roster || Object.keys(roster).length === 0) {
+        alert('No hay registros en la lista.');
+        return;
+    }
+    const lista = Array.isArray(roster) ? roster : Object.values(roster);
+    const contenedor = document.getElementById('contenedorFormulariosGlobales');
+    if (contenedor) {
+        contenedor.innerHTML = '';
+        lista.forEach((m, idx) => {
+            const card = document.createElement('div');
+            card.className = 'bg-slate-800 border border-slate-700 rounded-lg p-4 space-y-3';
+            card.innerHTML = `
+                <div class="font-bold text-blue-400 text-base border-b border-slate-700 pb-1">
+                    ${idx + 1}. ${m.name || 'Sin Nombre'} <span class="text-xs text-slate-400 font-normal">(${m.cargo || ''})</span>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+                    <div><label class="block text-slate-400 mb-1">3 Meses</label><input type="number" id="global_3m_${idx}" value="${m.count3m || 0}" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-white"></div>
+                    <div><label class="block text-slate-400 mb-1">Anual</label><input type="number" id="global_anual_${idx}" value="${m.count1y || 0}" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-white"></div>
+                    <div><label class="block text-slate-400 mb-1">Total AB</label><input type="number" id="global_ab_${idx}" value="${m.totalAb || 0}" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-white"></div>
+                    <div><label class="block text-slate-400 mb-1">Total P</label><input type="number" id="global_p_${idx}" value="${m.totalP || 0}" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-white"></div>
+                    <div><label class="block text-slate-400 mb-1">Total A</label><input type="number" id="global_a_${idx}" value="${m.totalA || 0}" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-white"></div>
+                    <div><label class="block text-slate-400 mb-1">Total F</label><input type="number" id="global_f_${idx}" value="${m.totalF || 0}" class="w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-white"></div>
+                </div>
+            `;
+            contenedor.appendChild(card);
+        });
+
+        const modal = contenedor.closest('.fixed') || contenedor.parentElement?.parentElement;
         if (modal) {
             if (modal.parentElement !== document.body) {
                 document.body.appendChild(modal);
             }
             modal.classList.remove('hidden');
             modal.style.setProperty('display', 'flex', 'important');
+            modal.style.setProperty('z-index', '9999', 'important');
         }
     }
 }
