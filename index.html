@@ -5637,44 +5637,72 @@ function abrirAuditoriaLiberacionesDirecto(e) {
     const dropdown = document.getElementById('dropdownTresPuntos');
     if (dropdown) dropdown.classList.add('hidden');
 
-    const remView = document.getElementById('remersionView');
-    if (remView) {
-        if (remView.parentElement !== document.body) {
-            document.body.appendChild(remView);
-        }
-        remView.classList.remove('hidden');
-        remView.style.setProperty('display', 'block', 'important');
-        remView.style.setProperty('position', 'fixed', 'important');
-        remView.style.setProperty('inset', '0', 'important');
-        remView.style.setProperty('z-index', '9998', 'important');
-        remView.style.setProperty('background-color', '#0b0f19', 'important');
-        remView.style.setProperty('overflow-y', 'auto', 'important');
-        remView.scrollTop = 0;
-
-        remView.querySelectorAll('button').forEach(btn => {
-            if ((btn.textContent || '').includes('Atrás') || (btn.getAttribute('onclick') || '').includes('backToMainPanel')) {
-                btn.onclick = (ev) => {
-                    if (ev) ev.preventDefault();
-                    window._vistaSecundariaActiva = null;
-                    remView.classList.add('hidden');
-                    remView.style.removeProperty('display');
-                    remView.style.removeProperty('position');
-                    remView.style.removeProperty('inset');
-                    remView.style.removeProperty('z-index');
-                    remView.style.removeProperty('background-color');
-                    remView.style.removeProperty('overflow-y');
-                    if (typeof backToMainPanel === 'function') backToMainPanel();
-                };
-            }
-        });
+    let remView = document.getElementById('remersionView');
+    if (!remView) {
+        remView = document.createElement('div');
+        remView.id = 'remersionView';
+        remView.className = 'max-w-7xl mx-auto p-4 md:p-6 space-y-4 text-xs text-slate-200';
+        remView.innerHTML = `
+            <div class="flex items-center justify-between bg-slate-900/90 border border-slate-800 p-4 rounded-xl">
+                <div class="flex items-center gap-3">
+                    <button type="button" id="btnCerrarAuditoriaDirecto" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg font-medium border border-slate-700">← Atrás</button>
+                    <div>
+                        <h2 class="text-base font-bold text-white flex items-center gap-2">Auditoría de Liberaciones de Guardia</h2>
+                        <p class="text-[11px] text-slate-400">Historial de liberaciones autorizadas por mando operativo</p>
+                    </div>
+                </div>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-xl">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-950 text-slate-400 uppercase text-[10px] tracking-wider border-b border-slate-800">
+                                <th class="px-5 py-3">Fecha y Hora</th>
+                                <th class="px-5 py-3">Oficial Responsable</th>
+                                <th class="px-5 py-3">Bombero Liberado</th>
+                                <th class="px-5 py-3">Motivo Registrado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="remersionTableBody" class="divide-y divide-slate-800/70"></tbody>
+                    </table>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(remView);
+    } else if (remView.parentElement !== document.body) {
+        document.body.appendChild(remView);
     }
 
-    const tbody = document.getElementById('remersionTableBody');
-    if (tbody) {
-        let logs = [];
-        if (typeof remersionesLog !== 'undefined' && remersionesLog) {
-            logs = Array.isArray(remersionesLog) ? remersionesLog : Object.values(remersionesLog);
+    remView.classList.remove('hidden');
+    remView.style.setProperty('display', 'block', 'important');
+    remView.style.setProperty('position', 'fixed', 'important');
+    remView.style.setProperty('inset', '0', 'important');
+    remView.style.setProperty('z-index', '9998', 'important');
+    remView.style.setProperty('background-color', '#0b0f19', 'important');
+    remView.style.setProperty('overflow-y', 'auto', 'important');
+    remView.scrollTop = 0;
+
+    remView.querySelectorAll('button').forEach(btn => {
+        if ((btn.textContent || '').includes('Atrás') || btn.id === 'btnCerrarAuditoriaDirecto') {
+            btn.onclick = (ev) => {
+                if (ev) ev.preventDefault();
+                window._vistaSecundariaActiva = null;
+                remView.classList.add('hidden');
+                remView.style.removeProperty('display');
+                remView.style.removeProperty('position');
+                remView.style.removeProperty('inset');
+                remView.style.removeProperty('z-index');
+                remView.style.removeProperty('background-color');
+                remView.style.removeProperty('overflow-y');
+                if (typeof backToMainPanel === 'function') backToMainPanel();
+            };
         }
+    });
+
+    const pintarTabla = (lista) => {
+        const tbody = document.getElementById('remersionTableBody');
+        if (!tbody) return;
+        const logs = Array.isArray(lista) ? lista : (lista && typeof lista === 'object' ? Object.values(lista) : []);
         if (logs.length === 0) {
             tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-6 text-center text-slate-500">Sin liberaciones registradas en el historial.</td></tr>';
         } else {
@@ -5687,36 +5715,62 @@ function abrirAuditoriaLiberacionesDirecto(e) {
                 </tr>
             `).join('');
         }
-    }
-    if (typeof renderRemersionesLog === 'function') {
-        try { renderRemersionesLog(); } catch (err) {}
+    };
+
+    if (typeof remersionesLog !== 'undefined' && remersionesLog && (Array.isArray(remersionesLog) ? remersionesLog.length > 0 : Object.keys(remersionesLog).length > 0)) {
+        pintarTabla(remersionesLog);
+    } else if (typeof db !== 'undefined') {
+        db.ref('remersiones').once('value').then(snap => {
+            window.remersionesLog = snap.val() || [];
+            pintarTabla(window.remersionesLog);
+        });
+    } else {
+        pintarTabla([]);
     }
 }
 
+// Interceptar cualquier botón que diga "Auditoría de Liberaciones" o tenga id/onclick relacionado
 ['click', 'touchstart'].forEach(evt => {
     document.addEventListener(evt, (e) => {
-        const btnAuditoria = e.target.closest('#menuRemersionContainer, [onclick*="openRemersionView"]');
-        if (btnAuditoria) {
+        const btn = e.target.closest('button, a, [role="button"]');
+        if (!btn) return;
+        const txt = (btn.textContent || '').toLowerCase();
+        if (btn.id === 'menuRemersionContainer' || btn.id === 'btnAuditoriaInyectado' || txt.includes('auditoría de liberaciones') || txt.includes('auditoria de liberaciones')) {
             abrirAuditoriaLiberacionesDirecto(e);
         }
     }, true);
 });
 
+// Garantizar que el botón "Auditoría de Liberaciones" exista y esté visible en el menú del Capitán
 setInterval(() => {
     try {
         const raw = localStorage.getItem('active_user_session');
         if (!raw) return;
         const u = JSON.parse(raw);
         const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
-        if (c.includes('capitan')) {
-            const btnRem = document.getElementById('menuRemersionContainer');
-            if (btnRem) {
-                btnRem.classList.remove('hidden');
-                btnRem.style.setProperty('display', 'flex', 'important');
-            }
+        if (!c.includes('capitan')) return;
+
+        const dropdown = document.getElementById('dropdownTresPuntos');
+        if (!dropdown) return;
+        const lista = dropdown.querySelector('.py-1') || dropdown;
+
+        let btnRem = document.getElementById('menuRemersionContainer') || document.getElementById('btnAuditoriaInyectado');
+        if (!btnRem) {
+            btnRem = Array.from(lista.querySelectorAll('button')).find(b => (b.textContent || '').toLowerCase().includes('liberaciones'));
         }
+        if (!btnRem) {
+            btnRem = document.createElement('button');
+            btnRem.id = 'btnAuditoriaInyectado';
+            btnRem.type = 'button';
+            btnRem.className = 'w-full text-left px-4 py-2 hover:bg-slate-800 flex items-center gap-2 font-medium text-slate-200';
+            btnRem.innerHTML = '<i class="ph ph-lock-open text-rose-400 text-sm"></i> Auditoría de Liberaciones';
+            lista.appendChild(btnRem);
+        }
+        btnRem.classList.remove('hidden');
+        btnRem.style.setProperty('display', 'flex', 'important');
     } catch (e) {}
 }, 300);
+
 
         
 
