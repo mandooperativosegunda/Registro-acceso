@@ -5178,6 +5178,47 @@ function mostrarVista(idVista) {
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 }
+    // Bloqueo permanente de visibilidad para Mando (Capitán / Teniente 1° / Teniente 2° / Teniente 3°)
+if (!window._guardiaMandoActivo) {
+    window._guardiaMandoActivo = setInterval(() => {
+        try {
+            const raw = localStorage.getItem('active_user_session');
+            if (!raw) return;
+            const u = JSON.parse(raw);
+            const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            const refCont = document.getElementById('voluntarioRasoView');
+            if (c.includes('capitan') || c.includes('teniente 1') || c.includes('teniente primero')) {
+                const p = document.getElementById('capitanTenientePrimeroView');
+                if (p) {
+                    if (refCont && refCont.parentElement && p.parentElement !== refCont.parentElement) {
+                        refCont.parentElement.insertBefore(p, refCont.nextSibling);
+                    }
+                    p.classList.remove('hidden');
+                    p.style.setProperty('display', 'block', 'important');
+                }
+            } else if (c.includes('teniente 2') || c.includes('teniente segundo')) {
+                const p2 = document.getElementById('tenienteSegundoView');
+                if (p2) {
+                    if (refCont && refCont.parentElement && p2.parentElement !== refCont.parentElement) {
+                        refCont.parentElement.insertBefore(p2, refCont.nextSibling);
+                    }
+                    p2.classList.remove('hidden');
+                    p2.style.setProperty('display', 'block', 'important');
+                }
+            } else if (c.includes('teniente 3') || c.includes('teniente tercero')) {
+                const p3 = document.getElementById('tenienteTerceroView') || document.getElementById('capitanTenientePrimeroView');
+                if (p3) {
+                    if (refCont && refCont.parentElement && p3.parentElement !== refCont.parentElement) {
+                        refCont.parentElement.insertBefore(p3, refCont.nextSibling);
+                    }
+                    p3.classList.remove('hidden');
+                    p3.style.setProperty('display', 'block', 'important');
+                }
+            }
+        } catch (e) {}
+    }, 400);
+}
+    
 
 // Adaptadores para hacer limpiar la pantalla desde las tarjetas existentes
 function openGuardiasView() {
