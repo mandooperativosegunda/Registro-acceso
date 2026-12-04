@@ -5090,6 +5090,8 @@ if (esTesorero) {
     if (secInformeVol) secInformeVol.classList.add('hidden');
     if (modTesoreria) {
         (tesView || volView).appendChild(modTesoreria);
+        const vistaInf = document.getElementById('vistaInformes');
+        if (vistaInf) modTesoreria.appendChild(vistaInf);
         modTesoreria.classList.remove('hidden');
     }
     if (tesView) tesView.classList.remove('hidden');
