@@ -5334,6 +5334,23 @@ function openRemersionView() {
     if (typeof renderRemersion === 'function') renderRemersion();
 }
 
+// Edición Global de Fichas: asegura que su modal padre se abra por encima de todo
+const _origAbrirEditorGlobalFichas = typeof abrirEditorGlobalFichas === 'function' ? abrirEditorGlobalFichas : null;
+function abrirEditorGlobalFichas() {
+    if (_origAbrirEditorGlobalFichas) _origAbrirEditorGlobalFichas();
+    const cont = document.getElementById('contenedorFormulariosGlobales');
+    if (cont) {
+        let modal = cont.closest('.fixed') || cont.parentElement?.parentElement;
+        if (modal) {
+            if (modal.parentElement !== document.body) {
+                document.body.appendChild(modal);
+            }
+            modal.classList.remove('hidden');
+            modal.style.setProperty('display', 'flex', 'important');
+        }
+    }
+}
+
 // Gestión de Solicitudes: abre #gestionSolicitudesModal sin recargar la página
 function openGestionSolicitudesView(e) {
     if (e && typeof e.preventDefault === 'function') e.preventDefault();
@@ -5429,7 +5446,36 @@ function mostrarVista(idVista) {
     abrirSubVistaUniversal(idVista);
 }
 
-// Interceptar Solicitudes para evitar recargas de página
+// Restauración completa al recargar la página para TODOS los cargos (evita "Capitán (Capitan)" y opciones borradas)
+function restaurarSesionCompletaSinPerdidas() {
+    try {
+        const raw = localStorage.getItem('active_user_session');
+        if (!raw) return;
+        const u = JSON.parse(raw);
+        if (!u || !u.cargo) return;
+
+        // 1. Limpiar encabezado duplicado tipo "Capitán (Capitan)" -> "Capitán"
+        const badge = document.getElementById('activeUserBadge');
+        if (badge && u.nombre) {
+            badge.textContent = u.nombre;
+        }
+
+        // 2. Ejecutar configuración completa de rol y permisos dinámicos igual que al iniciar sesión
+        if (typeof configurarVistaSegunRol === 'function') {
+            configurarVistaSegunRol(u);
+        }
+        if (typeof aplicarRolesYPermisosDinamicos === 'function') {
+            aplicarRolesYPermisosDinamicos(u);
+        }
+    } catch (e) {}
+}
+
+window.addEventListener('load', () => {
+    restaurarSesionCompletaSinPerdidas();
+    setTimeout(restaurarSesionCompletaSinPerdidas, 600);
+    setTimeout(restaurarSesionCompletaSinPerdidas, 1500);
+});
+
 document.addEventListener('click', (e) => {
     const btnSol = e.target.closest('#btnGestionSolicitudes, [onclick*="openGestionSolicitudesView"]');
     if (btnSol) {
@@ -5439,7 +5485,7 @@ document.addEventListener('click', (e) => {
     }
 }, true);
 
-// Vigilante continuo: sub-vistas + permisos del Capitán tras recarga + Agendar Evento + visibilidad global de eventos
+// Vigilante continuo: sub-vistas + permisos intactos tras recarga + Agendar Evento + visibilidad global
 setInterval(() => {
     ocultarTodasLasSubvistas(window._vistaSecundariaActiva || null);
 
@@ -5463,13 +5509,22 @@ setInterval(() => {
         const raw = localStorage.getItem('active_user_session');
         if (!raw) return;
         const u = JSON.parse(raw);
-        const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
 
+        // Mantener el badge limpio sin "(Cargo)" duplicado
+        const badge = document.getElementById('activeUserBadge');
+        if (badge && u.nombre && badge.textContent.includes('(')) {
+            badge.textContent = u.nombre;
+        }
+
+        const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
         if (c.includes('capitan')) {
             [
                 'menuBloqueadosContainer', 'menuRemersionContainer',
                 'menuPdfContainer', 'btnEdicionGlobal', 'btnCierreAnio',
-                'guardiaBanner', 'btnGestionSolicitudes'
+                'guardiaBanner', 'btnGestionSolicitudes',
+                'btnEntregarGuardia', 'btnModificarGuardia',
+                'btnCrearNovedad', 'btnVerNovedadesBanner', 'btnVerTareas',
+                'cardAsignarTareas', 'cardNovedades', 'cardCertificados'
             ].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.classList.remove('hidden');
@@ -5487,6 +5542,7 @@ setInterval(() => {
         }
     } catch (e) {}
 }, 350);
+
 
             // Restaurar usuario guardado para Guardia en este dispositivo
 (function cargarUsuarioGuardiaRecordado() {
