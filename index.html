@@ -5257,6 +5257,24 @@ if (!window._guardiaMandoActivo) {
     }, 350);
 }
 
+const TODAS_LAS_SUBVISTAS = [
+    'guardiasView', 'rosterView', 'liveHoursView', 'fichasView',
+    'resumenMensualView', 'eppVoluntariosView', 'bodegaEppView',
+    'certificadosView', 'carroInventoryView', 'cuartelInventoryView',
+    'novedadesView', 'gestionSolicitudesView'
+];
+
+function ocultarTodasLasSubvistas(exceptoId = null) {
+    TODAS_LAS_SUBVISTAS.forEach(id => {
+        if (id === exceptoId) return;
+        const v = document.getElementById(id);
+        if (v) {
+            v.classList.add('hidden');
+            v.style.removeProperty('display');
+        }
+    });
+}
+
 // Helper universal para abrir cualquier sub-vista sacándola de contenedores ocultos
 function abrirSubVistaUniversal(idVista) {
     window._vistaSecundariaActiva = idVista;
@@ -5270,6 +5288,8 @@ function abrirSubVistaUniversal(idVista) {
     if (typeof hideAllViews === 'function') {
         hideAllViews();
     }
+    ocultarTodasLasSubvistas(idVista);
+
     const vistaDestino = document.getElementById(idVista);
     const refCont = document.getElementById('voluntarioRasoView');
     if (vistaDestino) {
@@ -5282,7 +5302,7 @@ function abrirSubVistaUniversal(idVista) {
     }
 }
 
-// Adaptadores para hacer limpiar la pantalla desde las tarjetas existentes
+// Adaptadores para limpiar la pantalla desde las tarjetas existentes
 function openGuardiasView() {
     abrirSubVistaUniversal('guardiasView');
     if (typeof renderGuardias === 'function') renderGuardias();
@@ -5306,8 +5326,7 @@ function openCarro(code) {
 
 function backToCarros() {
     window._vistaSecundariaActiva = null;
-    const v = document.getElementById('carroInventoryView');
-    if (v) { v.classList.add('hidden'); v.style.removeProperty('display'); }
+    ocultarTodasLasSubvistas();
     if (typeof hideAllViews === 'function') hideAllViews();
 }
 
@@ -5319,8 +5338,7 @@ function openCuartelSeccion(s) {
 
 function backToCuartelMenu() {
     window._vistaSecundariaActiva = null;
-    const v = document.getElementById('cuartelInventoryView');
-    if (v) { v.classList.add('hidden'); v.style.removeProperty('display'); }
+    ocultarTodasLasSubvistas();
     if (typeof hideAllViews === 'function') hideAllViews();
 }
 
@@ -5361,23 +5379,10 @@ function mostrarVista(idVista) {
     abrirSubVistaUniversal(idVista);
 }
 
-// Limpieza inicial de sub-vistas apiladas al cargar la página
-setTimeout(() => {
-    if (!window._vistaSecundariaActiva) {
-        [
-            'guardiasView', 'rosterView', 'liveHoursView', 'fichasView',
-            'resumenMensualView', 'eppVoluntariosView', 'bodegaEppView',
-            'certificadosView', 'carroInventoryView', 'cuartelInventoryView',
-            'novedadesView', 'gestionSolicitudesView'
-        ].forEach(id => {
-            const v = document.getElementById(id);
-            if (v) {
-                v.classList.add('hidden');
-                v.style.removeProperty('display');
-            }
-        });
-    }
-}, 250);
+// Vigilante continuo: mantiene ocultas las sub-vistas que no estén activas
+setInterval(() => {
+    ocultarTodasLasSubvistas(window._vistaSecundariaActiva || null);
+}, 350);
 
 
             // Restaurar usuario guardado para Guardia en este dispositivo
