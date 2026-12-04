@@ -4489,8 +4489,9 @@ function descargarInformePDFDesdeObjeto(inf) {
                 <tbody>${filas || '<tr><td colspan="4" style="text-align:center;">Sin movimientos registrados</td></tr>'}</tbody>
             </table>
             <div class="footer">
-                <div class="linea-firma"></div>
-                <div><strong>${inf.firma}</strong></div>
+                <div style="font-family: 'Brush Script MT', 'Georgia', cursive, serif; font-style: italic; font-size: 20px; color: #0f172a; margin-bottom: 4px; min-height: 24px;">${inf.firma || ''}</div>
+                <div class="linea-firma" style="margin-top: 0;"></div>
+                <div><strong>${inf.firma || 'Tesorero/a'}</strong></div>
                 <div>Tesorería Segunda Compañía</div>
             </div>
             <script>window.onload = function() { window.print(); };<\/script>
@@ -4501,6 +4502,7 @@ function descargarInformePDFDesdeObjeto(inf) {
 }
 
 function descargarInformeActualPDF() {
+    ultimoInformeGenerado.firma = document.getElementById('informeFirmaInput')?.value.trim() || ultimoInformeGenerado.firma;
     descargarInformePDFDesdeObjeto(ultimoInformeGenerado);
 }
 
@@ -4512,6 +4514,7 @@ function enviarInformeAVoluntarios() {
     const destinatario = document.getElementById('informeDestinatarioSelect')?.value || 'TODOS';
     const payload = {
         ...ultimoInformeGenerado,
+        firma: document.getElementById('informeFirmaInput')?.value.trim() || ultimoInformeGenerado.firma || 'Tesorería 2ª Compañía',
         destinatario: destinatario,
         timestamp: Date.now()
     };
