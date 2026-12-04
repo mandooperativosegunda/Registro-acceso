@@ -5145,9 +5145,8 @@ if (typeof configurarVistaSegunRol === 'function') configurarVistaSegunRol(usuar
     if (cargo.includes('capitan') || cargo.includes('teniente 1') || cargo.includes('teniente primero')) {
     const panelMando = document.getElementById('capitanTenientePrimeroView');
     if (panelMando) {
-        const contPrincipal = document.querySelector('main') || document.body;
-        if (panelMando.parentElement && panelMando.parentElement.classList.contains('hidden')) {
-            contPrincipal.appendChild(panelMando);
+        if (panelMando.closest('.hidden')) {
+            (document.querySelector('main') || document.body).appendChild(panelMando);
         }
         panelMando.classList.remove('hidden');
     }
@@ -5158,12 +5157,12 @@ if (typeof configurarVistaSegunRol === 'function') configurarVistaSegunRol(usuar
 } else if (cargo.includes('teniente 2') || cargo.includes('teniente segundo') || cargo.includes('tenientesegundo')) {
     const panelT2 = document.getElementById('tenienteSegundoView');
     if (panelT2) {
-        const contPrincipal = document.querySelector('main') || document.body;
-        if (panelT2.parentElement && panelT2.parentElement.classList.contains('hidden')) {
-            contPrincipal.appendChild(panelT2);
+        if (panelT2.closest('.hidden')) {
+            (document.querySelector('main') || document.body).appendChild(panelT2);
         }
         panelT2.classList.remove('hidden');
     }
+}
   if (typeof configurarVistaSegunRol === 'function') {
     configurarVistaSegunRol(usuario);
   }
