@@ -4837,17 +4837,19 @@ function renderizarCuentasCompaniaBombero(sesionUsuario) {
 
     if (typeof db === 'undefined') return;
 
-    const rutUsuario = sesionUsuario.rut ? sesionUsuario.rut.trim().replace(/\./g, "").toUpperCase() : '';
-    const nombreUsuario = sesionUsuario.name || sesionUsuario.nombre;
+            const limpiar = (v) => String(v || '').toUpperCase().replace(/[^0-9K]/g, '');
+        const rutUsuario = limpiar(sesionUsuario.rut || sesionUsuario.documentId || '');
+        const nombreUsuario = String(sesionUsuario.name || sesionUsuario.nombre || '').trim().toLowerCase();
 
-    db.ref('buzon_mensajes').once('value').then(snapshot => {
-        const data = snapshot.val() || {};
-        const boletas = Object.values(data).filter(m => {
-            const rutDestLimpio = m.rutDestinatario ? m.rutDestinatario.trim().replace(/\./g, "").toUpperCase() : '';
-            const coincideRut = rutUsuario && rutDestLimpio === rutUsuario;
-            const coincideNombre = nombreUsuario && m.destinatario && m.destinatario.trim() === nombreUsuario.trim();
-            return (coincideRut || coincideNombre) && (m.tipo === 'boleta_cuotas' || m.tipo === 'boleta_pago');
-        });
+        db.ref('buzon_mensajes').once('value').then((snapshot) => {
+            const data = snapshot.val() || {};
+            const boletas = Object.values(data).filter((m) => {
+                if (!m || typeof m !== 'object') return false;
+                const rutDestLimpio = limpiar(m.rutDestinatario || m.rut);
+                const coincideRut = rutUsuario && rutDestLimpio === rutUsuario;
+                const coincideNombre = nombreUsuario && String(m.destinatario || m.nombre || '').trim().toLowerCase() === nombreUsuario;
+                return (coincideRut || coincideNombre) && (m.tipo === 'boleta_cuotas' || m.tipo === 'boleta_pago');
+            });
 
         if (boletas.length === 0) {
             contenedor.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">No tienes comprobantes ni boletas registradas.</p>`;
@@ -5815,110 +5817,7 @@ setInterval(() => {
         }
     } catch (e) {}
 }, 300);
-        
-     // Sincronizar boletas y comprobantes en la vista del bombero
-(function sincronizarBoletasBombero() {
-    const limpiarRut = (v) => String(v || '').toLowerCase().replace(/[^0-9k]/g, '');
-
-    const renderizarBoletas = (items) => {
-        const lista = document.getElementById('listaBoletasBombero');
-        const contador = document.getElementById('contadorBoletasBombero');
-        if (!lista) return;
-
-        const arr = Array.isArray(items) ? items : (items && typeof items === 'object' ? Object.values(items) : []);
-        if (contador) {
-            contador.textContent = `${arr.length} ${arr.length === 1 ? 'comprobante' : 'comprobantes'}`;
-        }
-
-        if (arr.length === 0) {
-            lista.innerHTML = '<p class="text-xs text-slate-500 text-center py-4">No tienes comprobantes ni boletas registradas.</p>';
-            return;
-        }
-
-        lista.innerHTML = arr.map((b, i) => {
-            const titulo = b.concepto || b.glosa || b.motivo || b.mes || b.titulo || `Boleta / Comprobante #${i + 1}`;
-            const fecha = b.fecha || b.fechaPago || b.timestamp || '';
-            const monto = b.monto || b.valor || b.total || '';
-            const montoFmt = monto !== '' ? (String(monto).includes('$') ? monto : `$${Number(monto).toLocaleString('es-CL')}`) : '';
-            return `
-                <div class="flex items-center justify-between bg-slate-950/80 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs">
-                    <div>
-                        <div class="font-semibold text-slate-200">${titulo}</div>
-                        ${fecha ? `<div class="text-[11px] text-slate-400">${fecha}</div>` : ''}
-                    </div>
-                    ${montoFmt ? `<span class="font-mono font-bold text-emerald-400">${montoFmt}</span>` : ''}
-                </div>
-            `;
-        }).join('');
-    };
-
-    setInterval(() => {
-        try {
-            const lista = document.getElementById('listaBoletasBombero');
-            if (!lista || lista.offsetParent === null) return;
-
-            let rutActual = '';
-            let nombreActual = '';
-            const rawSession = localStorage.getItem('active_user_session');
-            if (rawSession) {
-                const s = JSON.parse(rawSession);
-                rutActual = limpiarRut(s.rut || s.documentId || s.documento || '');
-                nombreActual = String(s.nombre || s.fullName || '').trim().toLowerCase();
-            }
-            if (!rutActual) {
-                const inpRut = document.getElementById('inputPerfilRut');
-                if (inpRut && inpRut.value) rutActual = limpiarRut(inpRut.value);
-            }
-            if (!nombreActual) {
-                const inpNom = document.getElementById('inputPerfilNombre');
-                if (inpNom && inpNom.value) nombreActual = inpNom.value.trim().toLowerCase();
-            }
-
-            const fuentes = [
-                window.boletas, window.comprobantes, window.boletasLog,
-                window.comprobantesLog, window.pagosCuotas, window.registroBoletas
-            ];
-
-            let encontradas = [];
-            for (const f of fuentes) {
-                if (!f) continue;
-                const entries = Array.isArray(f) ? f : Object.values(f);
-                const filtradas = entries.filter(item => {
-                    if (!item || typeof item !== 'object') return false;
-                    const itemRut = limpiarRut(item.rut || item.voluntarioRut || item.bomberoRut || item.documento || '');
-                    const itemNom = String(item.nombre || item.voluntario || item.bombero || '').trim().toLowerCase();
-                    return (rutActual && itemRut === rutActual) || (nombreActual && itemNom && itemNom === nombreActual);
-                });
-                if (filtradas.length > 0) {
-                    encontradas = filtradas;
-                    break;
-                }
-            }
-
-            if (encontradas.length === 0 && typeof db !== 'undefined' && !window._buscandoBoletasDb) {
-                window._buscandoBoletasDb = true;
-                db.ref('boletas').once('value').then(snap => {
-                    const val = snap.val();
-                    if (val) {
-                        window.boletas = val;
-                        const entries = Object.values(val).filter(item => {
-                            if (!item || typeof item !== 'object') return false;
-                            const itemRut = limpiarRut(item.rut || item.voluntarioRut || item.bomberoRut || item.documento || '');
-                            const itemNom = String(item.nombre || item.voluntario || item.bombero || '').trim().toLowerCase();
-                            return (rutActual && itemRut === rutActual) || (nombreActual && itemNom && itemNom === nombreActual);
-                        });
-                        if (entries.length > 0) renderizarBoletas(entries);
-                    }
-                }).catch(() => {}).finally(() => {
-                    setTimeout(() => { window._buscandoBoletasDb = false; }, 2000);
-                });
-            } else if (encontradas.length > 0) {
-                renderizarBoletas(encontradas);
-            }
-        } catch (e) {}
-    }, 500);
-})();
-            
+                    
 
             // Restaurar usuario guardado para Guardia en este dispositivo
 (function cargarUsuarioGuardiaRecordado() {
