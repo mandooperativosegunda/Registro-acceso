@@ -5180,9 +5180,22 @@ function mostrarVista(idVista) {
     }
 }
 // Bloqueo permanente de visibilidad y aislamiento por rol (Capitán, Tenientes 1°/2°/3° y Ayudante)
+window._vistaSecundariaActiva = null;
+
 if (!window._guardiaMandoActivo) {
     window._guardiaMandoActivo = setInterval(() => {
         try {
+            // Si hay una sub-vista abierta (Guardias, EPP, Novedades, etc.), asegurar que siga visible y no pisarla
+            if (window._vistaSecundariaActiva) {
+                const subEl = document.getElementById(window._vistaSecundariaActiva);
+                if (subEl && !subEl.classList.contains('hidden')) {
+                    subEl.style.setProperty('display', 'block', 'important');
+                    return;
+                } else {
+                    window._vistaSecundariaActiva = null;
+                }
+            }
+
             const raw = localStorage.getItem('active_user_session');
             if (!raw) return;
             const u = JSON.parse(raw);
@@ -5207,7 +5220,6 @@ if (!window._guardiaMandoActivo) {
                 el.style.removeProperty('display');
             };
 
-            // 1. CAPITÁN Y TENIENTE 1° (Jefatura operativa, Guardias, Buzón, Tareas, Novedades, Aspirantes)
             if (cSinEspacios.includes('capitan') || cSinEspacios.includes('teniente1') || cSinEspacios.includes('tenienteprimero')) {
                 ocultarContenedor('tenienteSegundoView');
                 ocultarContenedor('tenienteTerceroView');
@@ -5217,15 +5229,11 @@ if (!window._guardiaMandoActivo) {
                     const card = document.getElementById(id);
                     if (card) card.classList.remove('hidden');
                 });
-
-            // 2. TENIENTE 2° (Material menor, Bodega EPP e Inventario estructural)
             } else if (cSinEspacios.includes('teniente2') || cSinEspacios.includes('tenientesegundo')) {
                 ocultarContenedor('capitanTenientePrimeroView');
                 ocultarContenedor('tenienteTerceroView');
                 ocultarContenedor('ayudanteView');
                 liberarContenedor('tenienteSegundoView');
-
-            // 3. TENIENTE 3° (Instrucción, Academias, Citaciones y Apoyo Operativo)
             } else if (cSinEspacios.includes('teniente3') || cSinEspacios.includes('tenientetercero')) {
                 ocultarContenedor('capitanTenientePrimeroView');
                 ocultarContenedor('tenienteSegundoView');
@@ -5235,8 +5243,6 @@ if (!window._guardiaMandoActivo) {
                 } else if (typeof configurarVistaSegunRol === 'function') {
                     configurarVistaSegunRol(u);
                 }
-
-            // 4. AYUDANTE (Secretaría, Hojas de vida/Fichas, Certificados y Actas)
             } else if (cSinEspacios.includes('ayudante')) {
                 ocultarContenedor('capitanTenientePrimeroView');
                 ocultarContenedor('tenienteSegundoView');
@@ -5251,32 +5257,49 @@ if (!window._guardiaMandoActivo) {
     }, 350);
 }
 
-    
-
-// Adaptadores para hacer limpiar la pantalla desde las tarjetas existentes
-function openGuardiasView() {
+// Helper universal para abrir cualquier sub-vista sacándola de contenedores ocultos
+function abrirSubVistaUniversal(idVista) {
+    window._vistaSecundariaActiva = idVista;
+    ['capitanTenientePrimeroView', 'tenienteSegundoView', 'tenienteTerceroView', 'ayudanteView'].forEach(id => {
+        const p = document.getElementById(id);
+        if (p) {
+            p.classList.add('hidden');
+            p.style.removeProperty('display');
+        }
+    });
     if (typeof hideAllViews === 'function') {
         hideAllViews();
     }
-    const guardiasEl = document.getElementById('guardiasView');
-    if (guardiasEl) {
-        guardiasEl.classList.remove('hidden');
+    const vistaDestino = document.getElementById(idVista);
+    const refCont = document.getElementById('voluntarioRasoView');
+    if (vistaDestino) {
+        if (refCont && refCont.parentElement && vistaDestino.parentElement !== refCont.parentElement) {
+            refCont.parentElement.insertBefore(vistaDestino, refCont.nextSibling);
+        }
+        vistaDestino.classList.remove('hidden');
+        vistaDestino.style.setProperty('display', 'block', 'important');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+}
+
+// Adaptadores para hacer limpiar la pantalla desde las tarjetas existentes
+function openGuardiasView() {
+    abrirSubVistaUniversal('guardiasView');
     if (typeof renderGuardias === 'function') {
         renderGuardias();
     }
     if (typeof registrarVistaAbierta === 'function') {
         registrarVistaAbierta();
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-function openCertificadosView() { mostrarVista('certificadosView'); }
-function openBodegaEppView() { mostrarVista('bodegaEppView'); }
-function openEppVoluntariosView() { mostrarVista('eppVoluntariosView'); }
-function openResumenMensualView() { mostrarVista('resumenMensualView'); }
-function openRosterView() { mostrarVista('rosterView'); }
-function openLiveHoursView() { mostrarVista('liveHoursView'); }
-function openFichasView() { mostrarVista('fichasView'); }
+
+function openCertificadosView() { abrirSubVistaUniversal('certificadosView'); }
+function openBodegaEppView() { abrirSubVistaUniversal('bodegaEppView'); }
+function openEppVoluntariosView() { abrirSubVistaUniversal('eppVoluntariosView'); }
+function openResumenMensualView() { abrirSubVistaUniversal('resumenMensualView'); }
+function openRosterView() { abrirSubVistaUniversal('rosterView'); }
+function openLiveHoursView() { abrirSubVistaUniversal('liveHoursView'); }
+function openFichasView() { abrirSubVistaUniversal('fichasView'); }
 
 // --- CONTROL DEL MODAL DE REGISTRO DE GUARDIA ---
 function toggleModalRegistroGuardia() {
@@ -5298,19 +5321,14 @@ function procesarRegistroGuardiaModal() {
     } else {
         alert(`Guardia registrada para RUT: ${rutInput.value.trim()}`);
     }
-    rutInput.value = '';
+    rutInput.value = "";
     toggleModalRegistroGuardia();
 }
-         function mostrarVista(idVista) {
-    if (typeof hideAllViews === 'function') {
-        hideAllViews();
-    }
-    const vistaDestino = document.getElementById(idVista);
-    if (vistaDestino) {
-        vistaDestino.classList.remove('hidden');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-}       
+
+function mostrarVista(idVista) {
+    abrirSubVistaUniversal(idVista);
+}
+
             // Restaurar usuario guardado para Guardia en este dispositivo
 (function cargarUsuarioGuardiaRecordado() {
     try {
