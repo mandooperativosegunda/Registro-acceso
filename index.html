@@ -5142,13 +5142,15 @@ if (typeof configurarVistaSegunRol === 'function') configurarVistaSegunRol(usuar
     }
 
 // 2. Mostrar vista principal y controles de Mando según el cargo al recargar
-    if (cargo.includes('capitan') || cargo.includes('teniente 1') || cargo.includes('teniente primero')) {
+if (cargo.includes('capitan') || cargo.includes('teniente 1') || cargo.includes('teniente primero')) {
     const panelMando = document.getElementById('capitanTenientePrimeroView');
     if (panelMando) {
-        if (panelMando.closest('.hidden')) {
-            (document.querySelector('main') || document.body).appendChild(panelMando);
+        const refCont = document.getElementById('voluntarioRasoView');
+        if (refCont && refCont.parentElement && panelMando.parentElement !== refCont.parentElement) {
+            refCont.parentElement.insertBefore(panelMando, refCont.nextSibling);
         }
         panelMando.classList.remove('hidden');
+        panelMando.style.display = 'block';
     }
     ['btnGestionarAspirantes', 'cardAsignarTareas', 'cardNovedades', 'cardCertificados'].forEach(id => {
         const el = document.getElementById(id);
@@ -5157,18 +5159,14 @@ if (typeof configurarVistaSegunRol === 'function') configurarVistaSegunRol(usuar
 } else if (cargo.includes('teniente 2') || cargo.includes('teniente segundo') || cargo.includes('tenientesegundo')) {
     const panelT2 = document.getElementById('tenienteSegundoView');
     if (panelT2) {
-        if (panelT2.closest('.hidden')) {
-            (document.querySelector('main') || document.body).appendChild(panelT2);
+        const refCont = document.getElementById('voluntarioRasoView');
+        if (refCont && refCont.parentElement && panelT2.parentElement !== refCont.parentElement) {
+            refCont.parentElement.insertBefore(panelT2, refCont.nextSibling);
         }
         panelT2.classList.remove('hidden');
+        panelT2.style.display = 'block';
     }
-}
-  if (typeof configurarVistaSegunRol === 'function') {
-    configurarVistaSegunRol(usuario);
-  }
-}
-        
-        
+}       
         // --- FUNCION CENTRAL PARA LIMPIAR Y CAMBIAR DE VISTA ---
 function mostrarVista(idVista) {
     if (typeof hideAllViews === 'function') {
