@@ -5326,8 +5326,6 @@ function openCalendarView() {
     if (typeof renderCalendar === 'function') renderCalendar();
     if (typeof renderDayEvents === 'function') renderDayEvents();
 }
-
-// Auditoría de Liberaciones
 function openRemersionView() {
     abrirSubVistaUniversal('remersionView');
     const remView = document.getElementById('remersionView');
@@ -5341,9 +5339,9 @@ function openRemersionView() {
     if (typeof renderRemersionesLog === 'function') renderRemersionesLog();
     if (typeof renderRemersion === 'function') renderRemersion();
 }
-
-// Edición Global de Fichas: renderiza directamente los formularios y abre el modal sin bucle
-function abrirEditorGlobalFichas() {
+        
+// Edición Global de Fichas: abre y conecta X / Cancelar para cerrar limpiamente
+    function abrirEditorGlobalFichas() {
     if (typeof roster === 'undefined' || !roster || Object.keys(roster).length === 0) {
         alert('No hay registros en la lista.');
         return;
@@ -5379,6 +5377,19 @@ function abrirEditorGlobalFichas() {
             modal.classList.remove('hidden');
             modal.style.setProperty('display', 'flex', 'important');
             modal.style.setProperty('z-index', '9999', 'important');
+
+            // Conectar todos los botones de cierre (X y Cancelar) para quitar display: flex !important
+            modal.querySelectorAll('button').forEach(btn => {
+                const txt = (btn.textContent || '').trim().toLowerCase();
+                const oc = (btn.getAttribute('onclick') || '').toLowerCase();
+                if (txt === 'cancelar' || txt === '×' || txt === 'x' || txt === '' || oc.includes('cerrar') || oc.includes('close')) {
+                    btn.onclick = (e) => {
+                        if (e) e.preventDefault();
+                        modal.classList.add('hidden');
+                        modal.style.removeProperty('display');
+                    };
+                }
+            });
         }
     }
 }
@@ -5557,11 +5568,13 @@ setInterval(() => {
                 'btnEntregarGuardia', 'btnModificarGuardia',
                 'btnCrearNovedad', 'btnVerNovedadesBanner', 'btnVerTareas',
                 'cardAsignarTareas', 'cardNovedades', 'cardCertificados'
-            ].forEach(id => {
+          ].forEach(id => {
                 const el = document.getElementById(id);
-                if (el) el.classList.remove('hidden');
+                if (el) {
+                    el.classList.remove('hidden');
+                    el.style.removeProperty('display');
+                }
             });
-
             const calView = document.getElementById('calendarView');
             if (calView) {
                 calView.querySelectorAll('button').forEach(b => {
