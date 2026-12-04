@@ -5261,7 +5261,7 @@ const TODAS_LAS_SUBVISTAS = [
     'guardiasView', 'rosterView', 'liveHoursView', 'fichasView',
     'resumenMensualView', 'eppVoluntariosView', 'bodegaEppView',
     'certificadosView', 'carroInventoryView', 'cuartelInventoryView',
-    'novedadesView', 'gestionSolicitudesView'
+    'novedadesView', 'solicitudesPermisosView', 'calendarView', 'remersionView'
 ];
 
 function ocultarTodasLasSubvistas(exceptoId = null) {
@@ -5317,6 +5317,22 @@ function openRosterView() { abrirSubVistaUniversal('rosterView'); }
 function openLiveHoursView() { abrirSubVistaUniversal('liveHoursView'); }
 function openFichasView() { abrirSubVistaUniversal('fichasView'); }
 
+// Adaptadores para Calendario (visible para Mando y Voluntarios), Auditoría y Solicitudes
+function openCalendarView() {
+    abrirSubVistaUniversal('calendarView');
+    if (typeof renderCalendar === 'function') renderCalendar();
+}
+
+function openRemersionView() {
+    abrirSubVistaUniversal('remersionView');
+    if (typeof renderRemersion === 'function') renderRemersion();
+}
+
+function openGestionSolicitudesView() {
+    abrirSubVistaUniversal('solicitudesPermisosView');
+    if (typeof renderSolicitudesPermisos === 'function') renderSolicitudesPermisos();
+}
+
 // Adaptadores para Inventarios Material Menor (B-2, BX-2, RH-2, Bodega) y Cuartel (Inmuebles, Aseo)
 function openCarro(code) {
     currentCarro = code;
@@ -5342,15 +5358,10 @@ function backToCuartelMenu() {
     if (typeof hideAllViews === 'function') hideAllViews();
 }
 
-// Adaptadores para Novedades y Solicitudes de Permiso
+// Adaptador para Libro de Novedades
 function openVerNovedadesView() {
     abrirSubVistaUniversal('novedadesView');
     if (typeof renderNovedades === 'function') renderNovedades();
-}
-
-function openGestionSolicitudesView() {
-    abrirSubVistaUniversal('gestionSolicitudesView');
-    if (typeof renderGestionSolicitudes === 'function') renderGestionSolicitudes();
 }
 
 // --- CONTROL DEL MODAL DE REGISTRO DE GUARDIA ---
@@ -5379,9 +5390,11 @@ function mostrarVista(idVista) {
     abrirSubVistaUniversal(idVista);
 }
 
-// Vigilante continuo: mantiene ocultas las sub-vistas que no estén activas
+// Vigilante continuo: mantiene ocultas las sub-vistas inactivas y visible el botón de Calendario para todos
 setInterval(() => {
     ocultarTodasLasSubvistas(window._vistaSecundariaActiva || null);
+    const btnCal = document.getElementById('menuCalendarContainer');
+    if (btnCal) btnCal.classList.remove('hidden');
 }, 350);
 
 
