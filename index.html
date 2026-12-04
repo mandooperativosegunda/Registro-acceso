@@ -5628,19 +5628,45 @@ setInterval(() => {
 }, 350);
 // Solución definitiva para Auditoría de Liberaciones (visible desde el inicio y apertura directa al clic)
 function abrirAuditoriaLiberacionesDirecto(e) {
-    if (e && typeof e.preventDefault === 'function') e.preventDefault();
-    if (typeof cerrarMenuTresPuntos === 'function') cerrarMenuTresPuntos();
+    if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    window._vistaSecundariaActiva = 'remersionView';
 
-    abrirSubVistaUniversal('remersionView');
+    const dropdown = document.getElementById('dropdownTresPuntos');
+    if (dropdown) dropdown.classList.add('hidden');
+
     const remView = document.getElementById('remersionView');
-    const refCont = document.getElementById('voluntarioRasoView');
     if (remView) {
-        if (refCont && refCont.parentElement && remView.parentElement !== refCont.parentElement) {
-            refCont.parentElement.insertBefore(remView, refCont.nextSibling);
+        if (remView.parentElement !== document.body) {
+            document.body.appendChild(remView);
         }
         remView.classList.remove('hidden');
         remView.style.setProperty('display', 'block', 'important');
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        remView.style.setProperty('position', 'fixed', 'important');
+        remView.style.setProperty('inset', '0', 'important');
+        remView.style.setProperty('z-index', '9998', 'important');
+        remView.style.setProperty('background-color', '#0b0f19', 'important');
+        remView.style.setProperty('overflow-y', 'auto', 'important');
+        remView.scrollTop = 0;
+
+        remView.querySelectorAll('button').forEach(btn => {
+            if ((btn.textContent || '').includes('Atrás') || (btn.getAttribute('onclick') || '').includes('backToMainPanel')) {
+                btn.onclick = (ev) => {
+                    if (ev) ev.preventDefault();
+                    window._vistaSecundariaActiva = null;
+                    remView.classList.add('hidden');
+                    remView.style.removeProperty('display');
+                    remView.style.removeProperty('position');
+                    remView.style.removeProperty('inset');
+                    remView.style.removeProperty('z-index');
+                    remView.style.removeProperty('background-color');
+                    remView.style.removeProperty('overflow-y');
+                    if (typeof backToMainPanel === 'function') backToMainPanel();
+                };
+            }
+        });
     }
 
     const tbody = document.getElementById('remersionTableBody');
@@ -5667,18 +5693,16 @@ function abrirAuditoriaLiberacionesDirecto(e) {
     }
 }
 
-// Interceptar cualquier clic en "Auditoría de Liberaciones" (#menuRemersionContainer)
-document.addEventListener('click', (e) => {
-    const btnAuditoria = e.target.closest('#menuRemersionContainer, [onclick*="openRemersionView"]');
-    if (btnAuditoria) {
-        e.preventDefault();
-        e.stopPropagation();
-        abrirAuditoriaLiberacionesDirecto(e);
-    }
-}, true);
+['click', 'touchstart'].forEach(evt => {
+    document.addEventListener(evt, (e) => {
+        const btnAuditoria = e.target.closest('#menuRemersionContainer, [onclick*="openRemersionView"]');
+        if (btnAuditoria) {
+            abrirAuditoriaLiberacionesDirecto(e);
+        }
+    }, true);
+});
 
-// Asegurar visibilidad desde el primer milisegundo al iniciar sesión o recargar
-const _forzarVisibilidadMenuCapitan = () => {
+setInterval(() => {
     try {
         const raw = localStorage.getItem('active_user_session');
         if (!raw) return;
@@ -5692,11 +5716,8 @@ const _forzarVisibilidadMenuCapitan = () => {
             }
         }
     } catch (e) {}
-};
-_forzarVisibilidadMenuCapitan();
-setTimeout(_forzarVisibilidadMenuCapitan, 200);
-setTimeout(_forzarVisibilidadMenuCapitan, 800);
-setTimeout(_forzarVisibilidadMenuCapitan, 2000);
+}, 300);
+
         
 
             // Restaurar usuario guardado para Guardia en este dispositivo
