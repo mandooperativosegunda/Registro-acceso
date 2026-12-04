@@ -5771,7 +5771,39 @@ setInterval(() => {
     } catch (e) {}
 }, 300);
 
+// Mantener permisos completos de Teniente 1° y Teniente 2° tras recargar la página
+setInterval(() => {
+    try {
+        const raw = localStorage.getItem('active_user_session');
+        if (!raw) return;
+        const u = JSON.parse(raw);
+        const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
 
+        const esTeniente1 = c.includes('teniente1') || c.includes('tenienteprimero') || c.includes('teniente1°');
+        const esTeniente2 = c.includes('teniente2') || c.includes('tenientesegundo') || c.includes('teniente2°');
+
+        if (esTeniente1 || esTeniente2) {
+            [
+                'guardiaBanner',
+                'btnEntregarGuardia',
+                'btnModificarGuardia',
+                'btnCrearNovedad',
+                'btnVerNovedadesBanner',
+                'btnVerTareas',
+                'menuBloqueadosContainer',
+                'menuPdfContainer',
+                'menuCalendarContainer'
+            ].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.classList.remove('hidden');
+                    el.style.removeProperty('display');
+                }
+            });
+        }
+    } catch (e) {}
+}, 300);
+        
         
 
             // Restaurar usuario guardado para Guardia en este dispositivo
