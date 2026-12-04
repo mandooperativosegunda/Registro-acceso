@@ -784,6 +784,328 @@
 
   </div>
 </div>
+
+    
+    <!-- CONTENEDOR PRINCIPAL DEL MÓDULO DE TESORERÍA -->
+<div id="moduloTesoreria" class="space-y-4 text-white hidden">
+     <!-- TARJETAS RESUMEN FINANCIERO TESORERÍA -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
+      <!-- INGRESOS -->
+      <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Ingresos Totales</span>
+          <i class="ph ph-trend-up text-emerald-400 text-xl"></i>
+        </div>
+        <p id="tesoreriaTotalIngresos" class="text-2xl font-extrabold text-white mt-2">$0</p>
+        <p class="text-[11px] text-slate-400 mt-1">Cuotas sociales + Boletas pagadas</p>
+      </div>
+<!-- CAJA AUXILIAR -->
+<div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 shadow-lg">
+    <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Caja Auxiliar</span>
+        <i class="ph ph-piggy-bank text-amber-400 text-xl"></i>
+    </div>
+    <p id="tesoreriaCajaAuxiliar" class="text-2xl font-extrabold text-amber-300 mt-2">$0</p>
+    <p class="text-[11px] text-slate-400 mt-1">Fondo auxiliar ($1.000 por cuota + ingresos asignados)</p>
+</div>
+      <!-- EGRESOS -->
+      <div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Egresos / Gastos</span>
+          <i class="ph ph-trend-down text-rose-400 text-xl"></i>
+        </div>
+        <p id="tesoreriaTotalEgresos" class="text-2xl font-extrabold text-white mt-2">$0</p>
+        <p class="text-[11px] text-slate-400 mt-1">Gastos y rendiciones registradas</p>
+      </div>
+
+      <!-- CAJA CHICA / SALDO -->
+      <div class="bg-slate-900 border border-cyan-500/30 rounded-2xl p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Caja Chica / Saldo</span>
+          <i class="ph ph-wallet text-cyan-400 text-xl"></i>
+        </div>
+        <p id="tesoreriaSaldoActual" class="text-2xl font-extrabold text-cyan-300 mt-2">$0</p>
+        <p class="text-[11px] text-slate-400 mt-1">Balance disponible en caja</p>
+      </div>
+    </div>
+    <!-- Barra de Navegación / Pestañas del Tesorero -->
+    <<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+        <button onclick="cambiarVistaTesoreria('cuotas')" id="btnTabCuotas" class="flex-1 py-2 px-4 rounded-xl font-bold bg-cyan-600 text-white transition">
+            📊 Matriz de Cuotas
+        </button>
+        <button onclick="cambiarVistaTesoreria('boletas')" id="btnTabBoletas" class="flex-1 py-2 px-4 rounded-xl font-bold bg-slate-800 text-slate-400 hover:bg-slate-700 transition">
+            📄 Boletas y Otros Cobros
+        </button>
+        <button onclick="cambiarVistaTesoreria('egresos')" id="btnTabEgresos" class="flex-1 py-2 px-4 rounded-xl font-bold text-sm text-slate-400 hover:text-white transition">
+    <i class="ph ph-arrow-circle-up-right mr-1"></i> Egresos y Gastos
+        </button>
+        <button onclick="cambiarVistaTesoreria('informes')" id="btnTabInformes" class="flex-1 py-2 px-4 rounded-xl font-bold text-sm text-slate-400 hover:text-white transition">
+    <i class="ph ph-file-pdf mr-1"></i> Informes y Envío
+        </button>
+        
+    </div>
+
+    <!-- VISTA 1: MATRIZ DE CUOTAS MENSUALES -->
+    <div id="vistaMatrizCuotas" class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-2">
+    <div>
+        <h3 class="font-bold text-cyan-400 text-lg">Control Anual de Cuotas Sociales</h3>
+        <span class="text-xs text-slate-400">Haz clic en los círculos para cambiar estado (⬛ Neutro / 🟢 Pagado / 🔴 Pendiente)</span>
+    </div>
+    
+    <!-- INPUT DE MONTO GLOBAL -->
+    <div class="flex items-center space-x-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
+        <span class="text-xs text-slate-400 font-semibold">Valor Cuota (CLP):</span>
+        <input type="number" value="4000" onchange="actualizarMontoCuotaGlobal(this)" class="w-28 bg-slate-900 border border-slate-700 rounded-lg p-1 text-white text-xs font-bold text-center">
+    </div>
+</div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+                <thead>
+                    <tr class="border-b border-slate-800 text-slate-400 text-sm">
+                        <th class="py-2 px-3">Voluntario</th>
+                        <th class="py-2 px-2 text-center">Ene</th>
+                        <th class="py-2 px-2 text-center">Feb</th>
+                        <th class="py-2 px-2 text-center">Mar</th>
+                        <th class="py-2 px-2 text-center">Abr</th>
+                        <th class="py-2 px-2 text-center">May</th>
+                        <th class="py-2 px-2 text-center">Jun</th>
+                        <th class="py-2 px-2 text-center">Jul</th>
+                        <th class="py-2 px-2 text-center">Ago</th>
+                        <th class="py-2 px-2 text-center">Sep</th>
+                        <th class="py-2 px-2 text-center">Oct</th>
+                        <th class="py-2 px-2 text-center">Nov</th>
+                        <th class="py-2 px-2 text-center">Dic</th>
+                        <th class="py-2 px-3 text-center">Acción</th>
+                    </tr>
+                </thead>
+                <tbody id="tablaMatrizCuotasBody">
+                    <!-- Los voluntarios se cargan dinámicamente desde JS -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+        <!-- VISTA 2: EMISOR DE BOLETAS + HISTORIAL DE MOVIMIENTOS -->
+        <div id="vistaBoletasLibres" class="space-y-4 hidden">
+            <!-- Formulario de Boletas -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <div class="border-b border-slate-800 pb-3 mb-4">
+                    <h3 class="font-bold text-cyan-400 text-lg">📄 Emisión de Comprobantes y Boletas Libres</h3>
+                    <p class="text-xs text-slate-400">Al seleccionar el voluntario se autocompletarán su Nombre y RUT.</p>
+                </div>
+
+                <form id="formBoletaLibre" onsubmit="emitirYGuardarBoleta(event)">
+                    <div class="mb-3">
+                        <label class="block text-slate-300 mb-1 font-semibold text-sm">Seleccionar Voluntario</label>
+                        <select id="boletaVoluntarioSelect" required onchange="cargarDatosVoluntarioBoleta()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                            <option value="">-- Seleccione Voluntario --</option>
+                            <option value="EXTERNO_OTRO">Ingreso por Arriendo / Externo / Otro</option>
+                        </select>
+
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="block text-slate-300 mb-1 font-semibold text-sm">Nombre Completo</label>
+                            <input type="text" id="boletaNombre" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-400 cursor-not-allowed text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1 font-semibold text-sm">RUT</label>
+                            <input type="text" id="boletaRut" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-400 cursor-not-allowed text-sm">
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="block text-slate-300 mb-1 font-semibold text-sm">Concepto del Pago</label>
+                        <select id="boletaConceptoTipo" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white mb-2 text-sm" onchange="verificarConceptoPersonalizado(this)">
+                            <option value="Pago Paseo de Compañía">Pago Paseo de Compañía</option>
+                            <option value="Pago Comida / Actividad">Pago Comida / Actividad</option>
+                            <option value="Rifa Institucional">Rifa Institucional</option>
+                            <option value="Material Menor / Uniforme">Material Menor / Uniforme</option>
+                            <option value="otro">Otro (Específico)</option>
+                        </select>
+                        <input type="text" id="boletaConceptoPersonalizado" placeholder="Especifique el motivo..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white hidden mt-1 text-sm">
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                        <div>
+                            <label class="block text-slate-300 mb-1 font-semibold text-sm">Monto (CLP)</label>
+                            <input type="number" id="boletaMonto" required placeholder="Ej. 5000" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-slate-300 mb-1 font-semibold text-sm">Fecha</label>
+                            <input type="text" id="boletaFecha" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-400 text-sm">
+                        </div>
+                    </div>
+                  <div class="mb-3">
+                      <label class="block text-slate-300 mb-1 font-semibold text-sm">Destino del Ingreso</label>
+                      <select id="boletaDestinoCaja" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                           <option value="caja_chica">Caja Chica / Saldo Principal</option>
+                           <option value="caja_auxiliar">Caja Auxiliar</option>
+                      </select>
+                   </div>
+                    
+                    <div class="mb-4">
+                        <label class="block text-slate-300 mb-1 font-semibold text-sm">Firma del Tesorero (Nombre por teclado)</label>
+                        <input type="text" id="boletaFirmaTesorero" required placeholder="Ej. Tte. 2° Juan Pérez - Tesorería" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white font-mono text-sm">
+                    </div>
+
+                    <button type="submit" class="w-full py-3 bg-cyan-600 hover:bg-cyan-500 rounded-xl font-bold text-white transition">Generar, Firmar y Enviar al Buzón</button>
+                </form>
+            </div>
+
+            <!-- Historial de Movimientos Financieros (Ahora dentro de la pestaña de boletas) -->
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+                <h3 class="font-bold text-slate-300 mb-4 text-sm">Historial de Movimientos Financieros</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left text-xs">
+                        <thead>
+                            <tr class="border-b border-slate-800 text-slate-400">
+                                <th class="pb-3">Fecha</th>
+                                <th class="pb-3">Descripción / Voluntario</th>
+                                <th class="pb-3">Tipo</th>
+                                <th class="pb-3 text-right">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tablaMovimientos" class="divide-y divide-slate-800/60">
+                            <!-- Dinámico desde Firebase -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+<!-- VISTA 3: REGISTRO DE EGRESOS Y GASTOS -->
+<div id="vistaEgresos" class="space-y-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
+        <div class="border-b border-slate-800 pb-3 mb-4">
+            <h3 class="font-bold text-rose-400 text-lg"><i class="ph ph-receipt mr-1"></i> Registro de Egresos y Gastos</h3>
+            <p class="text-xs text-slate-400">Registra salidas de dinero y elige de qué fondo se descuenta el monto.</p>
+        </div>
+
+        <form id="formEgresoTesoreria" onsubmit="registrarEgresoTesoreria(event)">
+            <div class="mb-3">
+                <label class="block text-slate-300 mb-1 font-semibold text-sm">Responsable / Beneficiario</label>
+                <select id="egresoResponsableSelect" required class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                    <option value="">-- Seleccione Responsable o Comercio --</option>
+                    <option value="Comercio / Proveedor Externo">Comercio / Proveedor Externo</option>
+                </select>
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-slate-300 mb-1 font-semibold text-sm">Categoría del Egreso</label>
+                <select id="egresoCategoriaTipo" onchange="verificarCategoriaEgreso(this)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                    <option value="Compra de Insumos / Aseo">Compra de Insumos / Aseo</option>
+                    <option value="Alimentación / Actividad de Compañía">Alimentación / Actividad de Compañía</option>
+                    <option value="Mantención de Material / Equipamiento">Mantención de Material / Equipamiento</option>
+                    <option value="Combustible / Traslados">Combustible / Traslados</option>
+                    <option value="Gastos Administrativos / Oficina">Gastos Administrativos / Oficina</option>
+                    <option value="otro">Otro (Especifique)</option>
+                </select>
+                <input type="text" id="egresoCategoriaPersonalizada" placeholder="Especifique el motivo del gasto..." class="hidden mt-2 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+            </div>
+
+            <div class="mb-3">
+                <label class="block text-slate-300 mb-1 font-semibold text-sm">Detalle / N° Boleta o Factura</label>
+                <input type="text" id="egresoDetalle" required placeholder="Ej. Compra café y azúcar / Boleta 1234" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
+                <div>
+                    <label class="block text-slate-300 mb-1 font-semibold text-sm">Monto (CLP)</label>
+                    <input type="number" id="egresoMonto" required min="1" placeholder="Ej. 15000" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1 font-semibold text-sm">Descontar de:</label>
+                    <select id="egresoOrigenFondo" class="w-full bg-slate-950 border border-rose-500/40 rounded-xl p-2.5 text-white text-sm font-semibold">
+                        <option value="caja_chica">Caja Chica / Saldo Principal</option>
+                        <option value="caja_auxiliar">Caja Auxiliar</option>
+                        <option value="ingresos_totales">Ingresos Totales (Ajuste / Devolución)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
+                <div>
+                    <label class="block text-slate-300 mb-1 font-semibold text-sm">Fecha</label>
+                    <input type="text" id="egresoFecha" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-400 text-sm">
+                </div>
+                <div>
+                    <label class="block text-slate-300 mb-1 font-semibold text-sm">Firma del Tesorero</label>
+                    <input type="text" id="egresoFirmaTesorero" required placeholder="Ej. Tte. 2° Bastian Cuevas" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 bg-rose-600 hover:bg-rose-500 rounded-xl font-bold text-white transition">
+                <i class="ph ph-check-circle mr-1"></i> Registrar Egreso
+            </button>
+        </form>
+    </div>
+</div>
+    
+    </div>
+</div>
+<!-- VISTA 4: GENERADOR Y ENVÍO DE INFORMES -->
+<div id="vistaInformes" class="space-y-4 hidden">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div class="border-b border-slate-800 pb-3">
+            <h3 class="font-bold text-emerald-400 text-lg"><i class="ph ph-file-text mr-1"></i> Generador de Informes Oficiales</h3>
+            <p class="text-xs text-slate-400">Genera informes separados de <strong>Caja Chica</strong> o <strong>Caja Auxiliar</strong> (con el total consolidado de cuotas pagadas, ingresos y egresos), descárgalos en PDF o envíalos a los voluntarios.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div>
+                <label class="block text-slate-300 mb-1 font-semibold text-xs">1. Seleccionar Fondo</label>
+                <select id="informeFondoSelect" onchange="generarVistaPreviaInforme()" class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl p-2.5 text-white text-sm font-bold">
+                    <option value="caja_chica">Informe Caja Chica</option>
+                    <option value="caja_auxiliar">Informe Caja Auxiliar</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-slate-300 mb-1 font-semibold text-xs">2. Movimientos a Incluir</label>
+                <select id="informeTipoMovSelect" onchange="generarVistaPreviaInforme()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                    <option value="todos">Ingresos y Egresos (Completo)</option>
+                    <option value="ingresos">Solo Ingresos</option>
+                    <option value="egresos">Solo Egresos</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-slate-300 mb-1 font-semibold text-xs">3. Destinatario de Envío</label>
+                <select id="informeDestinatarioSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+                    <option value="TODOS">Todos los Voluntarios (Compañía)</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+                <label class="block text-slate-300 mb-1 font-semibold text-xs">Título / Período del Informe</label>
+                <input type="text" id="informeTituloInput" oninput="generarVistaPreviaInforme()" placeholder="Ej. Rendición Mensual Caja Chica - Diciembre 2026" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+            </div>
+            <div>
+                <label class="block text-slate-300 mb-1 font-semibold text-xs">Firma del Tesorero</label>
+                <input type="text" id="informeFirmaInput" oninput="generarVistaPreviaInforme()" placeholder="Ej. Tte. 2° Bastian Cuevas" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
+            </div>
+        </div>
+
+        <!-- VISTA PREVIA DEL INFORME -->
+        <div id="vistaPreviaInformeBox" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
+            <div class="text-center text-slate-500 text-xs py-6">Cargando datos del informe...</div>
+        </div>
+
+        <!-- BOTONES DE ACCIÓN -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+            <button type="button" onclick="descargarInformeActualPDF()" class="w-full py-3 bg-cyan-600 hover:bg-cyan-500 rounded-xl font-bold text-white text-sm transition flex items-center justify-center gap-2">
+                <i class="ph ph-download-simple text-lg"></i> Descargar / Imprimir PDF
+            </button>
+            <button type="button" onclick="enviarInformeAVoluntarios()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold text-white text-sm transition flex items-center justify-center gap-2">
+                <i class="ph ph-paper-plane-tilt text-lg"></i> Enviar a Informe Tesorería
+            </button>
+        </div>
+    </div>
+</div>
+    
     
     <!-- PANEL MANDO -->
     <div id="capitanTenientePrimeroView" class="hidden max-w-7xl mx-auto p-4 md:p-6 space-y-6 text-xs">
@@ -1226,322 +1548,8 @@
         </div>
     </div>
 </div>
-       <!-- CONTENEDOR PRINCIPAL DEL MÓDULO DE TESORERÍA -->
-<div id="moduloTesoreria" class="space-y-4 text-white">
-     <!-- TARJETAS RESUMEN FINANCIERO TESORERÍA -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4">
-      <!-- INGRESOS -->
-      <div class="bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 shadow-lg">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-emerald-400">Ingresos Totales</span>
-          <i class="ph ph-trend-up text-emerald-400 text-xl"></i>
-        </div>
-        <p id="tesoreriaTotalIngresos" class="text-2xl font-extrabold text-white mt-2">$0</p>
-        <p class="text-[11px] text-slate-400 mt-1">Cuotas sociales + Boletas pagadas</p>
-      </div>
-<!-- CAJA AUXILIAR -->
-<div class="bg-slate-900 border border-amber-500/30 rounded-2xl p-4 shadow-lg">
-    <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-amber-400">Caja Auxiliar</span>
-        <i class="ph ph-piggy-bank text-amber-400 text-xl"></i>
-    </div>
-    <p id="tesoreriaCajaAuxiliar" class="text-2xl font-extrabold text-amber-300 mt-2">$0</p>
-    <p class="text-[11px] text-slate-400 mt-1">Fondo auxiliar ($1.000 por cuota + ingresos asignados)</p>
-</div>
-      <!-- EGRESOS -->
-      <div class="bg-slate-900 border border-rose-500/30 rounded-2xl p-4 shadow-lg">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-rose-400">Egresos / Gastos</span>
-          <i class="ph ph-trend-down text-rose-400 text-xl"></i>
-        </div>
-        <p id="tesoreriaTotalEgresos" class="text-2xl font-extrabold text-white mt-2">$0</p>
-        <p class="text-[11px] text-slate-400 mt-1">Gastos y rendiciones registradas</p>
-      </div>
-
-      <!-- CAJA CHICA / SALDO -->
-      <div class="bg-slate-900 border border-cyan-500/30 rounded-2xl p-4 shadow-lg">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Caja Chica / Saldo</span>
-          <i class="ph ph-wallet text-cyan-400 text-xl"></i>
-        </div>
-        <p id="tesoreriaSaldoActual" class="text-2xl font-extrabold text-cyan-300 mt-2">$0</p>
-        <p class="text-[11px] text-slate-400 mt-1">Balance disponible en caja</p>
-      </div>
-    </div>
-    <!-- Barra de Navegación / Pestañas del Tesorero -->
-    <<div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
-        <button onclick="cambiarVistaTesoreria('cuotas')" id="btnTabCuotas" class="flex-1 py-2 px-4 rounded-xl font-bold bg-cyan-600 text-white transition">
-            📊 Matriz de Cuotas
-        </button>
-        <button onclick="cambiarVistaTesoreria('boletas')" id="btnTabBoletas" class="flex-1 py-2 px-4 rounded-xl font-bold bg-slate-800 text-slate-400 hover:bg-slate-700 transition">
-            📄 Boletas y Otros Cobros
-        </button>
-        <button onclick="cambiarVistaTesoreria('egresos')" id="btnTabEgresos" class="flex-1 py-2 px-4 rounded-xl font-bold text-sm text-slate-400 hover:text-white transition">
-    <i class="ph ph-arrow-circle-up-right mr-1"></i> Egresos y Gastos
-        </button>
-        <button onclick="cambiarVistaTesoreria('informes')" id="btnTabInformes" class="flex-1 py-2 px-4 rounded-xl font-bold text-sm text-slate-400 hover:text-white transition">
-    <i class="ph ph-file-pdf mr-1"></i> Informes y Envío
-        </button>
-        
-    </div>
-
-    <!-- VISTA 1: MATRIZ DE CUOTAS MENSUALES -->
-    <div id="vistaMatrizCuotas" class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-4 gap-2">
-    <div>
-        <h3 class="font-bold text-cyan-400 text-lg">Control Anual de Cuotas Sociales</h3>
-        <span class="text-xs text-slate-400">Haz clic en los círculos para cambiar estado (⬛ Neutro / 🟢 Pagado / 🔴 Pendiente)</span>
-    </div>
     
-    <!-- INPUT DE MONTO GLOBAL -->
-    <div class="flex items-center space-x-2 bg-slate-950 p-2 rounded-xl border border-slate-800">
-        <span class="text-xs text-slate-400 font-semibold">Valor Cuota (CLP):</span>
-        <input type="number" value="4000" onchange="actualizarMontoCuotaGlobal(this)" class="w-28 bg-slate-900 border border-slate-700 rounded-lg p-1 text-white text-xs font-bold text-center">
-    </div>
-</div>
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="border-b border-slate-800 text-slate-400 text-sm">
-                        <th class="py-2 px-3">Voluntario</th>
-                        <th class="py-2 px-2 text-center">Ene</th>
-                        <th class="py-2 px-2 text-center">Feb</th>
-                        <th class="py-2 px-2 text-center">Mar</th>
-                        <th class="py-2 px-2 text-center">Abr</th>
-                        <th class="py-2 px-2 text-center">May</th>
-                        <th class="py-2 px-2 text-center">Jun</th>
-                        <th class="py-2 px-2 text-center">Jul</th>
-                        <th class="py-2 px-2 text-center">Ago</th>
-                        <th class="py-2 px-2 text-center">Sep</th>
-                        <th class="py-2 px-2 text-center">Oct</th>
-                        <th class="py-2 px-2 text-center">Nov</th>
-                        <th class="py-2 px-2 text-center">Dic</th>
-                        <th class="py-2 px-3 text-center">Acción</th>
-                    </tr>
-                </thead>
-                <tbody id="tablaMatrizCuotasBody">
-                    <!-- Los voluntarios se cargan dinámicamente desde JS -->
-                </tbody>
-            </table>
-        </div>
-    </div>
-<!-- VISTA 2: EMISOR DE BOLETAS + HISTORIAL DE MOVIMIENTOS -->
-        <div id="vistaBoletasLibres" class="space-y-4 hidden">
-            <!-- Formulario de Boletas -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-                <div class="border-b border-slate-800 pb-3 mb-4">
-                    <h3 class="font-bold text-cyan-400 text-lg">📄 Emisión de Comprobantes y Boletas Libres</h3>
-                    <p class="text-xs text-slate-400">Al seleccionar el voluntario se autocompletarán su Nombre y RUT.</p>
-                </div>
 
-                <form id="formBoletaLibre" onsubmit="emitirYGuardarBoleta(event)">
-                    <div class="mb-3">
-                        <label class="block text-slate-300 mb-1 font-semibold text-sm">Seleccionar Voluntario</label>
-                        <select id="boletaVoluntarioSelect" required onchange="cargarDatosVoluntarioBoleta()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                            <option value="">-- Seleccione Voluntario --</option>
-                            <option value="EXTERNO_OTRO">Ingreso por Arriendo / Externo / Otro</option>
-                        </select>
-
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                        <div>
-                            <label class="block text-slate-300 mb-1 font-semibold text-sm">Nombre Completo</label>
-                            <input type="text" id="boletaNombre" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-400 cursor-not-allowed text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-slate-300 mb-1 font-semibold text-sm">RUT</label>
-                            <input type="text" id="boletaRut" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-400 cursor-not-allowed text-sm">
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="block text-slate-300 mb-1 font-semibold text-sm">Concepto del Pago</label>
-                        <select id="boletaConceptoTipo" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white mb-2 text-sm" onchange="verificarConceptoPersonalizado(this)">
-                            <option value="Pago Paseo de Compañía">Pago Paseo de Compañía</option>
-                            <option value="Pago Comida / Actividad">Pago Comida / Actividad</option>
-                            <option value="Rifa Institucional">Rifa Institucional</option>
-                            <option value="Material Menor / Uniforme">Material Menor / Uniforme</option>
-                            <option value="otro">Otro (Específico)</option>
-                        </select>
-                        <input type="text" id="boletaConceptoPersonalizado" placeholder="Especifique el motivo..." class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white hidden mt-1 text-sm">
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                        <div>
-                            <label class="block text-slate-300 mb-1 font-semibold text-sm">Monto (CLP)</label>
-                            <input type="number" id="boletaMonto" required placeholder="Ej. 5000" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                        </div>
-                        <div>
-                            <label class="block text-slate-300 mb-1 font-semibold text-sm">Fecha</label>
-                            <input type="text" id="boletaFecha" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2 text-slate-400 text-sm">
-                        </div>
-                    </div>
-                  <div class="mb-3">
-                      <label class="block text-slate-300 mb-1 font-semibold text-sm">Destino del Ingreso</label>
-                      <select id="boletaDestinoCaja" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                           <option value="caja_chica">Caja Chica / Saldo Principal</option>
-                           <option value="caja_auxiliar">Caja Auxiliar</option>
-                      </select>
-                   </div>
-                    
-                    <div class="mb-4">
-                        <label class="block text-slate-300 mb-1 font-semibold text-sm">Firma del Tesorero (Nombre por teclado)</label>
-                        <input type="text" id="boletaFirmaTesorero" required placeholder="Ej. Tte. 2° Juan Pérez - Tesorería" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white font-mono text-sm">
-                    </div>
-
-                    <button type="submit" class="w-full py-3 bg-cyan-600 hover:bg-cyan-500 rounded-xl font-bold text-white transition">Generar, Firmar y Enviar al Buzón</button>
-                </form>
-            </div>
-            <!-- Historial de Movimientos Financieros (Ahora dentro de la pestaña de boletas) -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-                <h3 class="font-bold text-slate-300 mb-4 text-sm">Historial de Movimientos Financieros</h3>
-                <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs">
-                        <thead>
-                            <tr class="border-b border-slate-800 text-slate-400">
-                                <th class="pb-3">Fecha</th>
-                                <th class="pb-3">Descripción / Voluntario</th>
-                                <th class="pb-3">Tipo</th>
-                                <th class="pb-3 text-right">Monto</th>
-                            </tr>
-                        </thead>
-                        <tbody id="tablaMovimientos" class="divide-y divide-slate-800/60">
-                            <!-- Dinámico desde Firebase -->
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-<!-- VISTA 3: REGISTRO DE EGRESOS Y GASTOS -->
-<div id="vistaEgresos" class="space-y-4 hidden">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4">
-        <div class="border-b border-slate-800 pb-3 mb-4">
-            <h3 class="font-bold text-rose-400 text-lg"><i class="ph ph-receipt mr-1"></i> Registro de Egresos y Gastos</h3>
-            <p class="text-xs text-slate-400">Registra salidas de dinero y elige de qué fondo se descuenta el monto.</p>
-        </div>
-
-        <form id="formEgresoTesoreria" onsubmit="registrarEgresoTesoreria(event)">
-            <div class="mb-3">
-                <label class="block text-slate-300 mb-1 font-semibold text-sm">Responsable / Beneficiario</label>
-                <select id="egresoResponsableSelect" required class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                    <option value="">-- Seleccione Responsable o Comercio --</option>
-                    <option value="Comercio / Proveedor Externo">Comercio / Proveedor Externo</option>
-                </select>
-            </div>
-
-            <div class="mb-3">
-                <label class="block text-slate-300 mb-1 font-semibold text-sm">Categoría del Egreso</label>
-                <select id="egresoCategoriaTipo" onchange="verificarCategoriaEgreso(this)" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                    <option value="Compra de Insumos / Aseo">Compra de Insumos / Aseo</option>
-                    <option value="Alimentación / Actividad de Compañía">Alimentación / Actividad de Compañía</option>
-                    <option value="Mantención de Material / Equipamiento">Mantención de Material / Equipamiento</option>
-                    <option value="Combustible / Traslados">Combustible / Traslados</option>
-                    <option value="Gastos Administrativos / Oficina">Gastos Administrativos / Oficina</option>
-                    <option value="otro">Otro (Especifique)</option>
-                </select>
-                <input type="text" id="egresoCategoriaPersonalizada" placeholder="Especifique el motivo del gasto..." class="hidden mt-2 w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-            </div>
-
-            <div class="mb-3">
-                <label class="block text-slate-300 mb-1 font-semibold text-sm">Detalle / N° Boleta o Factura</label>
-                <input type="text" id="egresoDetalle" required placeholder="Ej. Compra café y azúcar / Boleta 1234" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3">
-                <div>
-                    <label class="block text-slate-300 mb-1 font-semibold text-sm">Monto (CLP)</label>
-                    <input type="number" id="egresoMonto" required min="1" placeholder="Ej. 15000" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                </div>
-                <div>
-                    <label class="block text-slate-300 mb-1 font-semibold text-sm">Descontar de:</label>
-                    <select id="egresoOrigenFondo" class="w-full bg-slate-950 border border-rose-500/40 rounded-xl p-2.5 text-white text-sm font-semibold">
-                        <option value="caja_chica">Caja Chica / Saldo Principal</option>
-                        <option value="caja_auxiliar">Caja Auxiliar</option>
-                        <option value="ingresos_totales">Ingresos Totales (Ajuste / Devolución)</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-4">
-                <div>
-                    <label class="block text-slate-300 mb-1 font-semibold text-sm">Fecha</label>
-                    <input type="text" id="egresoFecha" readonly class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-slate-400 text-sm">
-                </div>
-                <div>
-                    <label class="block text-slate-300 mb-1 font-semibold text-sm">Firma del Tesorero</label>
-                    <input type="text" id="egresoFirmaTesorero" required placeholder="Ej. Tte. 2° Bastian Cuevas" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                </div>
-            </div>
-
-            <button type="submit" class="w-full py-3 bg-rose-600 hover:bg-rose-500 rounded-xl font-bold text-white transition">
-                <i class="ph ph-check-circle mr-1"></i> Registrar Egreso
-            </button>
-        </form>
-    </div>
-</div>
-    
-    </div>
-        </div>
-         <!-- VISTA 4: GENERADOR Y ENVÍO DE INFORMES -->
-<div id="vistaInformes" class="space-y-4 hidden">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
-        <div class="border-b border-slate-800 pb-3">
-            <h3 class="font-bold text-emerald-400 text-lg"><i class="ph ph-file-text mr-1"></i> Generador de Informes Oficiales</h3>
-            <p class="text-xs text-slate-400">Genera informes separados de <strong>Caja Chica</strong> o <strong>Caja Auxiliar</strong> (con el total consolidado de cuotas pagadas, ingresos y egresos), descárgalos en PDF o envíalos a los voluntarios.</p>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-                <label class="block text-slate-300 mb-1 font-semibold text-xs">1. Seleccionar Fondo</label>
-                <select id="informeFondoSelect" onchange="generarVistaPreviaInforme()" class="w-full bg-slate-950 border border-cyan-500/40 rounded-xl p-2.5 text-white text-sm font-bold">
-                    <option value="caja_chica">Informe Caja Chica</option>
-                    <option value="caja_auxiliar">Informe Caja Auxiliar</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-slate-300 mb-1 font-semibold text-xs">2. Movimientos a Incluir</label>
-                <select id="informeTipoMovSelect" onchange="generarVistaPreviaInforme()" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                    <option value="todos">Ingresos y Egresos (Completo)</option>
-                    <option value="ingresos">Solo Ingresos</option>
-                    <option value="egresos">Solo Egresos</option>
-                </select>
-            </div>
-            <div>
-                <label class="block text-slate-300 mb-1 font-semibold text-xs">3. Destinatario de Envío</label>
-                <select id="informeDestinatarioSelect" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-                    <option value="TODOS">Todos los Voluntarios (Compañía)</option>
-                </select>
-            </div>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div>
-                <label class="block text-slate-300 mb-1 font-semibold text-xs">Título / Período del Informe</label>
-                <input type="text" id="informeTituloInput" oninput="generarVistaPreviaInforme()" placeholder="Ej. Rendición Mensual Caja Chica - Diciembre 2026" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-            </div>
-            <div>
-                <label class="block text-slate-300 mb-1 font-semibold text-xs">Firma del Tesorero</label>
-                <input type="text" id="informeFirmaInput" oninput="generarVistaPreviaInforme()" placeholder="Ej. Tte. 2° Bastian Cuevas" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-white text-sm">
-            </div>
-        </div>
-
-        <!-- VISTA PREVIA DEL INFORME -->
-        <div id="vistaPreviaInformeBox" class="bg-slate-950 border border-slate-800 rounded-xl p-4 space-y-3">
-            <div class="text-center text-slate-500 text-xs py-6">Cargando datos del informe...</div>
-        </div>
-
-        <!-- BOTONES DE ACCIÓN -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <button type="button" onclick="descargarInformeActualPDF()" class="w-full py-3 bg-cyan-600 hover:bg-cyan-500 rounded-xl font-bold text-white text-sm transition flex items-center justify-center gap-2">
-                <i class="ph ph-download-simple text-lg"></i> Descargar / Imprimir PDF
-            </button>
-            <button type="button" onclick="enviarInformeAVoluntarios()" class="w-full py-3 bg-emerald-600 hover:bg-emerald-500 rounded-xl font-bold text-white text-sm transition flex items-center justify-center gap-2">
-                <i class="ph ph-paper-plane-tilt text-lg"></i> Enviar a Informe Tesorería
-            </button>
-        </div>
-    </div>
-</div>
     <!-- SCRIPT JAVASCRIPT PRINCIPAL -->
     <script>
         const firebaseConfig = { apiKey: "AIzaSyB8Hs4NIPoQd--0mInGb4Bd7fAB8toYaYI", authDomain: "sistema-segunda-cia.firebaseapp.com", databaseURL: "https://sistema-segunda-cia-default-rtdb.firebaseio.com", projectId: "sistema-segunda-cia", storageBucket: "sistema-segunda-cia.firebasestorage.app", messagingSenderId: "205136481942", appId: "1:205136481942:web:c48c3e6257c88a92297cb7" };
