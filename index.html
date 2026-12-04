@@ -745,20 +745,22 @@
     <div class="text-[10px] text-slate-400 mt-0.5">Ver y descargar PDF</div>
       </div>  
 
-  <!-- ACCESO DIRECTO: MI FICHA DETALLADA -->
-<div onclick="abrirMiFichaPersonal()" class="glass-card rounded-2xl border border-cyan-500/30 hover:border-cyan-400 p-5 flex items-center justify-between cursor-pointer transition-all bg-slate-900/80">
-  <div class="flex items-center gap-3">
-    <div class="w-11 h-11 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center text-xl">
-      <i class="ph ph-identification-card"></i>
+        <!-- HISTORIAL PERSONAL DE ASISTENCIAS / EMERGENCIAS -->
+        <div class="glass-card rounded-2xl border border-slate-800 p-5 space-y-3">
+            <h3 class="font-bold text-white text-sm flex items-center gap-2"><i class="ph ph-list-dashes text-cyan-400 text-base"></i> Mi Historial Reciente de Emergencias y Citaciones</h3>
+            <div class="border border-slate-800 rounded-xl overflow-hidden bg-slate-950">
+                <table class="w-full text-left">
+                    <thead class="bg-slate-900 text-[10px] uppercase font-bold text-slate-400 border-b border-slate-800">
+                        <th class="px-4 py-2.5">Fecha</th>
+                        <th class="px-4 py-2.5">Emergencia / Motivo / Citación</th>
+                    </thead>
+                    <tbody id="bomberoHistorialTableBody" class="divide-y divide-slate-800">
+                        <tr><td colspan="2" class="px-4 py-4 text-center text-slate-500">Cargando historial...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
-    <div>
-      <div class="font-bold text-white text-sm">Mi Ficha</div>
-      <div class="text-[11px] text-slate-400">Ver ficha táctica, EPP e historial completo</div>
-    </div>
-  </div>
-  <i class="ph ph-caret-right text-slate-400 text-lg"></i>
-</div>
-            
 <!-- SECCIÓN DESPLEGABLE: INFORME TESORERÍA (SOLO PERFIL VOLUNTARIO) -->
 <div id="seccionInformeVoluntario" class="hidden bg-slate-900 border border-emerald-500/30 rounded-2xl p-4 space-y-3 mt-4">
     <div class="flex items-center justify-between border-b border-slate-800 pb-2">
@@ -2918,27 +2920,6 @@ function cambiarEstadoMiembro(id) {
             document.getElementById('fichaDetailModal').classList.remove('hidden');
         }
         function closeFichaDetailModal() { document.getElementById('fichaDetailModal').classList.add('hidden'); }
-function abrirMiFichaPersonal() {
-  const sessionStr = localStorage.getItem('active_user_session');
-  if (!sessionStr) return;
-
-  const user = JSON.parse(sessionStr);
-  const nombreUsuario = (user.nombre || '').toLowerCase().trim();
-  const rutUsuario = (user.rut || '').replace(/[^0-9kK]/g, '').toLowerCase();
-
-  const miembro = (typeof roster !== 'undefined' ? roster : []).find(m => {
-    const matchNombre = nombreUsuario && (m.name || '').toLowerCase().trim() === nombreUsuario;
-    const matchRut = rutUsuario && m.rut && String(m.rut).replace(/[^0-9kK]/g, '').toLowerCase() === rutUsuario;
-    return matchNombre || matchRut;
-  });
-
-  if (!miembro) {
-    alert('No se encontró tu ficha asociada en el roster.');
-    return;
-  }
-
-  openFichaDetail(miembro.id);
-}
 
         function descargarFichaVoluntarioPdf() {
             const m = roster.find(x => x.id === selectedFichaIdForPdf); if(!m) return;
