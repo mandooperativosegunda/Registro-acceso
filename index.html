@@ -5336,9 +5336,29 @@ function openRemersionView() {
         remView.classList.remove('hidden');
         remView.style.setProperty('display', 'block', 'important');
     }
+
+    const tbody = document.getElementById('remersionTableBody');
+    if (tbody) {
+        const logs = (typeof remersionesLog !== 'undefined' && Array.isArray(remersionesLog))
+            ? remersionesLog
+            : (typeof remersionesLog === 'object' && remersionesLog !== null ? Object.values(remersionesLog) : []);
+
+        if (logs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-6 text-center text-slate-500">Sin liberaciones registradas en el historial.</td></tr>';
+        } else {
+            tbody.innerHTML = logs.map(item => `
+                <tr class="hover:bg-slate-900">
+                    <td class="px-5 py-3.5 font-mono text-slate-400 whitespace-nowrap">${item.fecha || item.timestamp || '-'}</td>
+                    <td class="px-5 py-3.5 font-semibold text-cyan-300">${item.oficial || item.responsable || item.autorizadoPor || '-'}</td>
+                    <td class="px-5 py-3.5 font-bold text-white">${item.bombero || item.voluntario || item.nombre || '-'}</td>
+                    <td class="px-5 py-3.5 text-slate-300">${item.motivo || item.detalle || '-'}</td>
+                </tr>
+            `).join('');
+        }
+    }
     if (typeof renderRemersionesLog === 'function') renderRemersionesLog();
-    if (typeof renderRemersion === 'function') renderRemersion();
 }
+
         
 // Edición Global de Fichas: abre y conecta X / Cancelar para cerrar limpiamente
     function abrirEditorGlobalFichas() {
@@ -5527,7 +5547,26 @@ document.addEventListener('click', (e) => {
         openGestionSolicitudesView(e);
     }
 }, true);
-
+document.addEventListener('click', (e) => {
+    if (e.target.closest('[onclick*="toggleMenuTresPuntos"]')) {
+        setTimeout(() => {
+            try {
+                const raw = localStorage.getItem('active_user_session');
+                if (!raw) return;
+                const u = JSON.parse(raw);
+                const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
+                if (c.includes('capitan')) {
+                    const btnRem = document.getElementById('menuRemersionContainer');
+                    if (btnRem) {
+                        btnRem.classList.remove('hidden');
+                        btnRem.style.removeProperty('display');
+                    }
+                }
+            } catch (err) {}
+        }, 20);
+    }
+}, true);
+        
 // Vigilante continuo: sub-vistas + permisos intactos tras recarga + Agendar Evento + visibilidad global
 setInterval(() => {
     ocultarTodasLasSubvistas(window._vistaSecundariaActiva || null);
