@@ -5817,7 +5817,67 @@ setInterval(() => {
         }
     } catch (e) {}
 }, 300);
-                    
+ // Refrescar Cuentas de Compañía y Boletas automáticamente al abrir o ver el perfil del bombero
+setInterval(() => {
+    try {
+        const cont = document.getElementById('listaBoletasBombero');
+        const contador = document.getElementById('contadorBoletasBombero');
+        if (!cont || typeof db === 'undefined') return;
+
+        // Solo actuar cuando la tarjeta de boletas esté visible y siga mostrando 0 comprobantes o vacío
+        const visible = cont.offsetParent !== null || (cont.closest && !cont.closest('.hidden'));
+        if (!visible) return;
+
+        const raw = localStorage.getItem('active_user_session');
+        if (!raw) return;
+        const sesion = JSON.parse(raw);
+        if (!sesion || (!sesion.rut && !sesion.nombre && !sesion.name)) return;
+
+        const limpiar = (v) => String(v || '').toUpperCase().replace(/[^0-9K]/g, '');
+        const rutUsuario = limpiar(sesion.rut || sesion.documentId || '');
+        const nombreUsuario = String(sesion.name || sesion.nombre || '').trim().toLowerCase();
+
+        if (window._cargandoBoletasPerfil) return;
+        window._cargandoBoletasPerfil = true;
+
+        db.ref('buzon_mensajes').once('value').then((snapshot) => {
+            const data = snapshot.val() || {};
+            const boletas = Object.values(data).filter((m) => {
+                if (!m || typeof m !== 'object') return false;
+                const rutDestLimpio = limpiar(m.rutDestinatario || m.rut);
+                const coincideRut = rutUsuario && rutDestLimpio === rutUsuario;
+                const coincideNombre = nombreUsuario && String(m.destinatario || m.nombre || '').trim().toLowerCase() === nombreUsuario;
+                return (coincideRut || coincideNombre) && (m.tipo === 'boleta_cuotas' || m.tipo === 'boleta_pago');
+            });
+
+            if (contador) {
+                contador.textContent = `${boletas.length} comprobante${boletas.length === 1 ? '' : 's'}`;
+            }
+
+            if (boletas.length > 0) {
+                cont.innerHTML = '';
+                boletas.slice().reverse().forEach((b) => {
+                    const div = document.createElement('div');
+                    div.className = 'bg-slate-950 border border-slate-800/80 rounded-xl p-3 text-xs space-y-1.5';
+                    const asunto = b.asunto || 'Comprobante de Tesorería';
+                    const fecha = b.fecha || 'Sin fecha';
+                    const msg = b.mensaje || '';
+                    div.innerHTML = `
+                        <div class="flex justify-between items-center text-slate-400 border-b border-slate-900 pb-1">
+                            <span class="font-bold text-cyan-400">${asunto}</span>
+                            <span class="text-[10px] bg-slate-900 px-2 py-0.5 rounded text-slate-400">${fecha}</span>
+                        </div>
+                        <p class="text-slate-300 whitespace-pre-line font-mono text-[11px] bg-slate-900/50 p-2 rounded">${msg}</p>
+                    `;
+                    cont.appendChild(div);
+                });
+            }
+        }).catch(() => {}).finally(() => {
+            setTimeout(() => { window._cargandoBoletasPerfil = false; }, 3000);
+        });
+    } catch (e) {}
+}, 800);
+        
 
             // Restaurar usuario guardado para Guardia en este dispositivo
 (function cargarUsuarioGuardiaRecordado() {
