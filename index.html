@@ -5779,10 +5779,13 @@ setInterval(() => {
         const u = JSON.parse(raw);
         const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
 
-        const esTeniente1 = c.includes('teniente1') || c.includes('tenienteprimero') || c.includes('teniente1°');
-        const esTeniente2 = c.includes('teniente2') || c.includes('tenientesegundo') || c.includes('teniente2°');
+        const esMandoActivo = c.includes('teniente1') || c.includes('tenienteprimero') || c.includes('teniente1°') ||
+                              c.includes('teniente2') || c.includes('tenientesegundo') || c.includes('teniente2°') ||
+                              c.includes('teniente3') || c.includes('tenientetercero') || c.includes('teniente3°') ||
+                              c.includes('ayudante');
 
-        if (esTeniente1 || esTeniente2) {
+        if (esMandoActivo) {
+
             [
                 'guardiaBanner',
                 'btnEntregarGuardia',
