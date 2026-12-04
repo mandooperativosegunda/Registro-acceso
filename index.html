@@ -5626,7 +5626,78 @@ setInterval(() => {
         }
     } catch (e) {}
 }, 350);
+// Solución definitiva para Auditoría de Liberaciones (visible desde el inicio y apertura directa al clic)
+function abrirAuditoriaLiberacionesDirecto(e) {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
+    if (typeof cerrarMenuTresPuntos === 'function') cerrarMenuTresPuntos();
 
+    abrirSubVistaUniversal('remersionView');
+    const remView = document.getElementById('remersionView');
+    const refCont = document.getElementById('voluntarioRasoView');
+    if (remView) {
+        if (refCont && refCont.parentElement && remView.parentElement !== refCont.parentElement) {
+            refCont.parentElement.insertBefore(remView, refCont.nextSibling);
+        }
+        remView.classList.remove('hidden');
+        remView.style.setProperty('display', 'block', 'important');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    const tbody = document.getElementById('remersionTableBody');
+    if (tbody) {
+        let logs = [];
+        if (typeof remersionesLog !== 'undefined' && remersionesLog) {
+            logs = Array.isArray(remersionesLog) ? remersionesLog : Object.values(remersionesLog);
+        }
+        if (logs.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="px-5 py-6 text-center text-slate-500">Sin liberaciones registradas en el historial.</td></tr>';
+        } else {
+            tbody.innerHTML = logs.map(item => `
+                <tr class="hover:bg-slate-900">
+                    <td class="px-5 py-3.5 font-mono text-slate-400 whitespace-nowrap">${item.fecha || item.timestamp || '-'}</td>
+                    <td class="px-5 py-3.5 font-semibold text-cyan-300">${item.oficial || item.responsable || item.autorizadoPor || '-'}</td>
+                    <td class="px-5 py-3.5 font-bold text-white">${item.bombero || item.voluntario || item.nombre || '-'}</td>
+                    <td class="px-5 py-3.5 text-slate-300">${item.motivo || item.detalle || '-'}</td>
+                </tr>
+            `).join('');
+        }
+    }
+    if (typeof renderRemersionesLog === 'function') {
+        try { renderRemersionesLog(); } catch (err) {}
+    }
+}
+
+// Interceptar cualquier clic en "Auditoría de Liberaciones" (#menuRemersionContainer)
+document.addEventListener('click', (e) => {
+    const btnAuditoria = e.target.closest('#menuRemersionContainer, [onclick*="openRemersionView"]');
+    if (btnAuditoria) {
+        e.preventDefault();
+        e.stopPropagation();
+        abrirAuditoriaLiberacionesDirecto(e);
+    }
+}, true);
+
+// Asegurar visibilidad desde el primer milisegundo al iniciar sesión o recargar
+const _forzarVisibilidadMenuCapitan = () => {
+    try {
+        const raw = localStorage.getItem('active_user_session');
+        if (!raw) return;
+        const u = JSON.parse(raw);
+        const c = (u.cargo || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '');
+        if (c.includes('capitan')) {
+            const btnRem = document.getElementById('menuRemersionContainer');
+            if (btnRem) {
+                btnRem.classList.remove('hidden');
+                btnRem.style.setProperty('display', 'flex', 'important');
+            }
+        }
+    } catch (e) {}
+};
+_forzarVisibilidadMenuCapitan();
+setTimeout(_forzarVisibilidadMenuCapitan, 200);
+setTimeout(_forzarVisibilidadMenuCapitan, 800);
+setTimeout(_forzarVisibilidadMenuCapitan, 2000);
+        
 
             // Restaurar usuario guardado para Guardia en este dispositivo
 (function cargarUsuarioGuardiaRecordado() {
