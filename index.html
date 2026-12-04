@@ -4973,12 +4973,11 @@ function descargarInformeVoluntarioPDF(key) {
         function toggleSeccionInformeVoluntario() {
     const seccion = document.getElementById('seccionInformeVoluntario');
     if (!seccion) return;
-    seccion.classList.toggle('hidden');
-    if (!seccion.classList.contains('hidden')) {
-        seccion.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    if (seccion.parentElement !== document.body) {
+        document.body.appendChild(seccion);
     }
- }
-   
+    seccion.classList.toggle('hidden');
+}  
 
 // Auto-conectar con la sesión activa del voluntario
 setInterval(() => {
@@ -5085,12 +5084,16 @@ function configurarVistaSegunRol(usuario) {
   const modTesoreria = document.getElementById('moduloTesoreria');
   const tesView = document.getElementById('tesoreroView');
 
-  if (esTesorero) {
+if (esTesorero) {
     if (volView) volView.classList.remove('hidden');
     if (bloqueVol) bloqueVol.classList.add('hidden');
     if (secInformeVol) secInformeVol.classList.add('hidden');
-    if (modTesoreria) modTesoreria.classList.remove('hidden');
+    if (modTesoreria) {
+        (tesView || volView).appendChild(modTesoreria);
+        modTesoreria.classList.remove('hidden');
+    }
     if (tesView) tesView.classList.remove('hidden');
+
 
     if (typeof cargarVoluntariosEnTesoreria === 'function') cargarVoluntariosEnTesoreria();
     if (typeof cargarDatosTesoreria === 'function') cargarDatosTesoreria();
