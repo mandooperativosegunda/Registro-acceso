@@ -2929,7 +2929,21 @@ function cambiarEstadoMiembro(id) {
             document.getElementById('fichaDetailModal').classList.remove('hidden');
         }
         function closeFichaDetailModal() { document.getElementById('fichaDetailModal').classList.add('hidden'); }
-
+function abrirMiFichaPersonal() {
+    const user = JSON.parse(localStorage.getItem('active_user_session'));
+    if (!user) return;
+    const miRegistro = roster.find(m =>
+        (user.memberId && m.id === user.memberId) ||
+        (user.rut && m.rut === user.rut) ||
+        (user.name && m.name && m.name.trim().toLowerCase() === user.name.trim().toLowerCase())
+    );
+    if (!miRegistro) {
+        alert('No se encontró tu ficha vinculada en el registro de compañía.');
+        return;
+    }
+    openFichaDetail(miRegistro.id);
+}
+        
         function descargarFichaVoluntarioPdf() {
             const m = roster.find(x => x.id === selectedFichaIdForPdf); if(!m) return;
             document.getElementById('pdfFichaFechaEmision').textContent = `Fecha de emisión: ${new Date().toLocaleString('es-CL')}`;
