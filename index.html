@@ -15,7 +15,6 @@
     <link rel="manifest" href="manifest.json">
     <meta name="theme-color" content="#0b0f19">
     <link rel="apple-touch-icon" href="logo-segunda.png">
-    
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Great+Vibes&display=swap');
         body { font-family: 'Inter', sans-serif; background-color: #0b0f19; color: #cbd5e1; }
@@ -26,6 +25,19 @@
         .glass-card { background: rgba(17, 24, 39, 0.7); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
         .glow-cyan { box-shadow: 0 0 15px rgba(6, 182, 212, 0.25); }
         .glow-pink { box-shadow: 0 0 15px rgba(244, 63, 94, 0.25); }
+        #pdfInventarioContainer tr,
+        #pdfInventarioContainer .fila-inventario {
+         break-inside: avoid;
+         page-break-inside: avoid;
+      }
+         #pdfInventarioContainer thead {
+         display: table-header-group;
+      }
+         #pdfInventarioContainer td,
+         #pdfInventarioContainer th {
+         padding-top: 4px;
+         padding-bottom: 4px;
+}
     </style>
 </head>
 <body class="min-h-screen text-slate-200">
@@ -3558,33 +3570,66 @@ function deleteItem(id) {
         function deleteCuartelItem(id) { if (confirm("¿Eliminar artículo?")) { cuartelInventarios[currentCuartelSeccion] = cuartelInventarios[currentCuartelSeccion].filter(i => i.id !== id); db.ref('cuartel').set(cuartelInventarios); } }
 
         function descargarInventarioPdf(tipo) {
-            let titulo = ""; let items = []; let tenienteFirma = ""; let tenienteLabel = "";
-            if (tipo === 'carro') {
-                titulo = `INVENTARIO DE MATERIAL MENOR - CARRO ${currentCarro}`; items = inventories[currentCarro] || []; tenienteFirma = "Teniente 2°"; tenienteLabel = "Teniente 2° a Cargo de Material Menor";
-            } else {
-                titulo = `INVENTARIO DE CUARTEL - SECCIÓN ${currentCuartelSeccion.toUpperCase()}`; items = cuartelInventarios[currentCuartelSeccion] || []; tenienteFirma = "Teniente 3°"; tenienteLabel = "Teniente 3° a Cargo de Cuartel y Ornato";
-            }
-            document.getElementById('pdfInvTitulo').textContent = titulo;
-            document.getElementById('pdfInvFecha').textContent = `Fecha de emisión: ${new Date().toLocaleString('es-CL')}`;
-            document.getElementById('pdfInvLabelTeniente').textContent = tenienteLabel;
-            document.getElementById('pdfInvFirmaTeniente').innerHTML = `<span class="signature-font">${tenienteFirma} Responsable</span>`;
+  let titulo = "";
+  let items = [];
+  let tenienteFirma = "";
+  let tenienteLabel = "";
 
-            const tbody = document.getElementById('pdfInvTablaBody'); tbody.innerHTML = '';
-            if(items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="4" class="border p-3 text-center text-slate-400">Sin elementos registrados en este inventario.</td></tr>`;
-            } else {
-                items.forEach(i => {
-                    let modeloUbicacion = i.model || i.ubicacion || 'N/A';
-                    let qty = i.quantity || 1;
-                    tbody.innerHTML += `<tr><td class="border p-2 font-bold">${i.name}</td><td class="border p-2">${modeloUbicacion}</td><td class="border p-2 text-center font-bold">${qty}</td><td class="border p-2 text-center">${i.status}</td></tr>`;
-                });
-            }
+  if (tipo === 'carro') {
+    titulo = `INVENTARIO DE MATERIAL MENOR - CARRO ${currentCarro}`;
+    items = Inventario... // conserva exactamente tu asignación original
+  } else {
+    titulo = `INVENTARIO DE CUARTEL - SECCIÓN ${currentCuartelSeccion.toUpperCase()}`;
+    // conserva el resto de tu bloque else original
+  }
 
-            const element = document.getElementById('pdfInventarioContainer');
-            element.classList.remove('hidden');
-            const opt = { margin: 10, filename: `Inventario_${tipo}_${currentCarro || currentCuartelSeccion}.pdf`, image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2, useCORS: true }, jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' } };
-            html2pdf().from(element).set(opt).save().then(() => { element.classList.add('hidden'); });
-        }
+  document.getElementById('pdfInvTitulo').textContent = titulo;
+  document.getElementById('pdfInvFecha').textContent = `Fecha de emisión: ${new Date().toLocaleString()}`;
+  document.getElementById('pdfInvLabelTeniente').textContent = tenienteLabel;
+  document.getElementById('pdfInvFirmaTeniente').innerHTML = '<span class="signature-font">...'; // conserva tu firma original
+
+  const element = document.getElementById('pdfInventarioContainer');
+
+  // Escudo en esquina superior derecha dentro del contenedor PDF (sin duplicar en re-exportaciones)
+  let escudo = element.querySelector('#pdfEscudoCompania');
+  if (!escudo) {
+    escudo = document.createElement('img');
+    escudo.id = 'pdfEscudoCompania';
+    escudo.src = './escudo-compania.jpg';
+    escudo.alt = 'Escudo Segunda Compañía';
+    escudo.style.cssText = 'position:absolute;top:8px;right:8px;width:64px;height:64px;object-fit:contain;z-index:20;';
+    element.style.position = 'relative';
+    element.prepend(escudo);
+  }
+
+  const tbody = document.getElementById('pdfInvTablaBody');
+  tbody.innerHTML = '';
+
+  if (items.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" class="border p-3 text-center text-slate-400">...</td></tr>'; // conserva tu fila vacía
+  } else {
+    items.forEach(i => {
+      let modeloUbicacion = i.model || i.ubicacion || 'N/A';
+      let qty = i.quantity || 1;
+      tbody.innerHTML += `<tr style="break-inside:avoid;page-break-inside:avoid;"><td class="border p-2 font-bold">${i.name}</td>...</tr>`; // conserva tus celdas
+    });
+  }
+
+  element.classList.remove('hidden');
+
+  const opt = {
+    margin: [12, 10, 14, 10],
+    filename: `Inventario_${tipo}_${currentCarro || currentCuartelSeccion}.pdf`,
+    image: { type: 'jpeg', quality: 0.98 },
+    html2canvas: { scale: 2, useCORS: true, logging: false },
+    pagebreak: { mode: ['css', 'legacy'], avoid: ['tr', '.fila-inventario'] },
+    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+  };
+
+  html2pdf().set(opt).from(element).save().then(() => {
+    element.classList.add('hidden');
+  });
+}
 
         function openCalendarView() { hideAllViews(); document.getElementById('calendarView').classList.remove('hidden'); renderCalendar(); }
         function renderCalendar() {
