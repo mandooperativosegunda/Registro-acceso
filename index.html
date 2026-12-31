@@ -3576,16 +3576,16 @@ function deleteItem(id) {
   let tenienteLabel = "";
 
  if (tipo === 'carro') {
-    titulo = `INVENTARIO DE MATERIAL MENOR - CARRO ${currentCarro}`;
-    items = (window.inventariosCarros && window.inventariosCarros[currentCarro]) || [];
-  } else {
-    titulo = `INVENTARIO DE CUARTEL - SECCIÓN ${currentCuartelSeccion.toUpperCase()}`;
-    items = (window.cuartelInventarios && window.cuartelInventarios[currentCuartelSeccion]) || [];
-  }
+  titulo = `INVENTARIO DE MATERIAL MENOR - CARRO ${currentCarro}`;
+  items = (currentCarro && inventories && inventories[currentCarro]) || [];
+} else {
+  titulo = `INVENTARIO DE CUARTEL - SECCIÓN ${currentCuartelSeccion.toUpperCase()}`;
+  items = (typeof cuartelInventarios !== 'undefined' && cuartelInventarios[currentCuartelSeccion]) || [];
+}
   document.getElementById('pdfInvTitulo').textContent = titulo;
   document.getElementById('pdfInvFecha').textContent = `Fecha de emisión: ${new Date().toLocaleString()}`;
   document.getElementById('pdfInvLabelTeniente').textContent = tenienteLabel;
-  document.getElementById('pdfInvFirmaTeniente').innerHTML = '<span class="signature-font">...'; // conserva tu firma original
+ document.getElementById('pdfInvFirmaTeniente').innerHTML = `<span class="signature-font">${tenienteFirma || 'Segunda Compañía de Bomberos'}</span>`;
 
   const element = document.getElementById('pdfInventarioContainer');
 
