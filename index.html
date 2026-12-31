@@ -3605,14 +3605,24 @@ function deleteItem(id) {
   tbody.innerHTML = '';
 
   if (items.length === 0) {
-    tbody.innerHTML = '<tr><td colspan="4" class="border p-3 text-center text-slate-400">...</td></tr>'; // conserva tu fila vacía
-  } else {
-    items.forEach(i => {
-      let modeloUbicacion = i.model || i.ubicacion || 'N/A';
-      let qty = i.quantity || 1;
-      tbody.innerHTML += `<tr style="break-inside:avoid;page-break-inside:avoid;"><td class="border p-2 font-bold">${i.name}</td>...</tr>`; // conserva tus celdas
-    });
-  }
+  tbody.innerHTML = '<tr><td colspan="4" class="border p-3 text-center text-slate-400">Sin equipos registrados</td></tr>';
+} else {
+  tbody.innerHTML = items.map(i => {
+    const nombre = i.name || i.nombre || 'Sin nombre';
+    const modelo = i.model || 'N/A';
+    const ubicacion = i.gaveta || i.category || i.ubicacion || 'Sin gaveta';
+    const qty = i.quantity ?? 1;
+    const estado = i.status || 'Operativo';
+    return `
+      <tr class="fila-inventario" style="break-inside: avoid; page-break-inside: avoid;">
+        <td class="border p-2 font-bold">${nombre}</td>
+        <td class="border p-2">${modelo} — ${ubicacion}</td>
+        <td class="border p-2 text-center">${qty}</td>
+        <td class="border p-2 text-center">${estado}</td>
+      </tr>
+    `;
+  }).join('');
+}
 
   element.classList.remove('hidden');
 
