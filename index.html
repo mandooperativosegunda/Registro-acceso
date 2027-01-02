@@ -3579,12 +3579,40 @@ function deleteItem(id) {
                 tbody.innerHTML += `<tr class="hover:bg-slate-900"><td class="px-5 py-3.5 font-semibold text-white">${i.name}</td><td class="px-5 py-3.5 text-slate-300">${i.ubicacion}</td><td class="px-5 py-3.5 text-center font-bold text-white">${i.quantity}</td><td class="px-5 py-3.5 text-center"><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${badge}">${i.status}</span></td><td class="px-5 py-3.5 text-right"><button onclick="deleteCuartelItem(${i.id})" class="text-rose-400 font-semibold bg-rose-950/40 border border-rose-800/40 px-2.5 py-1 rounded-lg">Eliminar</button></td></tr>`;
             });
         }
-function _esSeccionAseo(seccion = '') {
-  return String(seccion).toLowerCase().includes('aseo');
+function _setCampoVisibleModal(modal, selectorOrText, visible) {
+  if (!modal) return;
+  const targets = new Set();
+
+  modal.querySelectorAll(selectorOrText).forEach((el) => {
+    const box = el.closest('div.mb-3, div.mb-4, div.space-y-1, div.space-y-2, div') || el;
+    if (box && box !== modal && box.tagName !== 'FORM') targets.add(box);
+  });
+
+  modal.querySelectorAll('label').forEach((lbl) => {
+    const txt = (lbl.textContent || '').trim().toLowerCase();
+    if (txt.includes('marca') || txt.includes('modelo') || txt.includes('estado') || txt.includes('posición') || txt.includes('posicion')) {
+      const match =
+        (selectorOrText.includes('marca') && (txt.includes('marca') || txt.includes('modelo'))) ||
+        (selectorOrText.includes('estado') && txt.includes('estado')) ||
+        (selectorOrText.includes('posicion') && (txt.includes('posición') || txt.includes('posicion')));
+      if (match) {
+        const box = lbl.parentElement;
+        if (box && box !== modal && box.tagName !== 'FORM') targets.add(box);
+      }
+    }
+  });
+
+  targets.forEach((box) => box.classList.toggle('hidden', !visible));
 }
 
-window._modoModalCuartel = true;
-window._modoCuartelTipo = 'inmuebles';
+function _setLabelModal(modal, matchText, nuevoTexto) {
+  if (!modal) return;
+  modal.querySelectorAll('label').forEach((lbl) => {
+    if ((lbl.textContent || '').trim().toLowerCase().includes(matchText)) {
+      lbl.textContent = nuevoTexto;
+    }
+  });
+}
 
 window.openCuartelItemModal = function openCuartelItemModal() {
   window._modoModalCuartel = true;
@@ -3600,17 +3628,22 @@ window.openCuartelItemModal = function openCuartelItemModal() {
 
   const titleEl = document.getElementById('itemModalTitle');
   if (titleEl) {
-    titleEl.textContent = esAseo
-      ? 'Agregar elemento de aseo'
-      : 'Agregar inmueble / ornato';
+    titleEl.textContent = esAseo ? 'Agregar elemento de aseo' : 'Agregar inmueble / ornato';
   }
 
-  modal.querySelectorAll('[data-campo-carro], [data-campo-operativo]').forEach((el) => {
-    el.classList.add('hidden');
-  });
-
-  modal.querySelector('[data-bloque-aseo]')?.classList.toggle('hidden', !esAseo);
-  modal.querySelector('[data-bloque-inmuebles]')?.classList.toggle('hidden', esAseo);
+  if (esAseo) {
+    _setLabelModal(modal, 'nombre', 'Elemento de aseo');
+    _setLabelModal(modal, 'categor', 'Categoría de aseo');
+    _setCampoVisibleModal(modal, '[id*="marca"], [id*="modelo"], [name*="marca"], [name*="modelo"]', false);
+    _setCampoVisibleModal(modal, '[id*="estado"], [id*="status"], [name*="estado"]', false);
+    _setCampoVisibleModal(modal, '[id*="posicion"], [id*="position"], [name*="posicion"]', false);
+  } else {
+    _setLabelModal(modal, 'nombre', 'Mueble / Inmueble / Ornato');
+    _setLabelModal(modal, 'categor', 'Categoría (Muebles, Computación, Ornato)');
+    _setCampoVisibleModal(modal, '[id*="marca"], [id*="modelo"], [name*="marca"], [name*="modelo"]', false);
+    _setCampoVisibleModal(modal, '[id*="estado"], [id*="status"], [name*="estado"]', true);
+    _setCampoVisibleModal(modal, '[id*="posicion"], [id*="position"], [name*="posicion"]', false);
+  }
 
   modal.classList.remove('hidden');
 };
@@ -3618,13 +3651,14 @@ window.openCuartelItemModal = function openCuartelItemModal() {
 window.closeCuartelItemModal = function closeCuartelItemModal() {
   window._modoModalCuartel = false;
   window._modoCuartelTipo = 'inmuebles';
-
   const modal = document.getElementById('itemModal');
   if (!modal) return;
 
-  modal.querySelectorAll('[data-campo-carro], [data-campo-operativo]').forEach((el) => {
-    el.classList.remove('hidden');
+  modal.querySelectorAll('.hidden').forEach((el) => {
+    if (el !== modal && modal.contains(el)) el.classList.remove('hidden');
   });
+  modal.classList.add('hidden');
+};
 
   modal.querySelector('[data-bloque-aseo]')?.classList.add('hidden');
   modal.querySelector('[data-bloque-inmuebles]')?.classList.add('hidden');
