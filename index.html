@@ -6718,7 +6718,13 @@ window.descargarInformeConsolidadoT2 = function descargarInformeConsolidadoT2() 
     let carroDetectado = null;
 
     for (const [canonNorm, etiqueta] of mapaCarros.entries()) {
-      if (claveNorm === canonNorm || claveNorm.includes(canonNorm)) {
+      const tokens = String(claveRaw || tituloRaw || '')
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .toUpperCase()
+  .match(/[A-Z]+-?\d+/g) || [];
+const tokensNorm = tokens.map((t) => t.replace(/[^A-Z0-9]/g, ''));
+if (tokensNorm.includes(canonNorm) || claveNorm === canonNorm) {
         carroDetectado = etiqueta;
         break;
       }
