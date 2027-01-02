@@ -6692,6 +6692,93 @@ document.addEventListener('click', (ev) => {
     setTimeout(actualizarVisibilidadMenuInforme, 0);
   }
 });
+window.descargarInformeConsolidadoT2 = function descargarInformeConsolidadoT2() {
+  const jspdfLib = window.jspdf?.jsPDF || window.jsPDF;
+  if (!jspdfLib) {
+    alert('No se encontró jsPDF cargada en la página.');
+    return;
+  }
+
+  const doc = new jspdfLib({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+  const fechaStr = new Date().toLocaleString('es-CL');
+  const secciones = [];
+
+  if (window.inventories && typeof window.inventories === 'object') {
+    Object.entries(window.inventories).forEach(([clave, items]) => {
+      if (Array.isArray(items) && items.length > 0) {
+        secciones.push({ titulo: `Carro / Sección: ${clave}`, items });
+      }
+    });
+  }
+
+  if (Array.isArray(window.inventarioTeniente2Secciones)) {
+    window.inventarioTeniente2Secciones.forEach((sec) => {
+      secciones.push({
+        titulo: sec.titulo || sec.nombre || 'Sección',
+        items: Array.isArray(sec.items) ? sec.items : []
+      });
+    });
+  }
+
+  if (!secciones.length) {
+    alert('No hay inventarios cargados para consolidar.');
+    return;
+  }
+
+  doc.setFontSize(14);
+  doc.text('INFORME CONSOLIDADO DE INVENTARIOS — TENIENTE 2°', 40, 45);
+  doc.setFontSize(9);
+  doc.text(`Emitido: ${fechaStr} | Secciones: ${secciones.length}`, 40, 62);
+
+  let yCursor = 84;
+  let totalItems = 0;
+
+  secciones.forEach((sec, idx) => {
+    const filas = sec.items.map((it, i) => [
+      i + 1,
+      it.nombre || it.articulo || it.equipo || '-',
+      it.cantidad ?? it.stock ?? 0,
+      it.estado || it.condicion || '-',
+      it.ubicacion || it.compartimento || '-'
+    ]);
+    totalItems += filas.length;
+
+    if (idx > 0 && yCursor > doc.internal.pageSize.getHeight() - 140) {
+      doc.addPage();
+      yCursor = 45;
+    }
+
+    doc.setFontSize(11);
+    doc.text(`${sec.titulo} (${filas.length} ítems)`, 40, yCursor);
+
+    if (typeof doc.autoTable === 'function') {
+      doc.autoTable({
+        startY: yCursor + 8,
+        head: [['#', 'Artículo / Equipo', 'Cant.', 'Estado', 'Ubicación']],
+        body: filas,
+        margin: { left: 40, right: 40 },
+        styles: { fontSize: 8, cellPadding: 4 },
+        headStyles: { fillColor: [30, 41, 59] },
+        rowPageBreak: 'avoid',
+        didDrawPage: (data) => {
+          yCursor = data.cursor.y + 22;
+        }
+      });
+    } else {
+      yCursor += 18;
+      filas.forEach((f) => {
+        doc.setFontSize(8.5);
+        doc.text(`${f[0]}. ${f[1]} — Cant: ${f[2]} — Estado: ${f[3]}`, 48, yCursor);
+        yCursor += 13;
+      });
+      yCursor += 12;
+    }
+  });
+
+  doc.setFontSize(9.5);
+  doc.text(`Total general de ítems consolidados: ${totalItems}`, 40, Math.min(yCursor + 6, doc.internal.pageSize.getHeight() - 40));
+  doc.save(`Informe_Consolidado_Teniente2_${new Date().toISOString().slice(0, 10)}.pdf`);
+};
     </script>
         <div id="modalPdfRevision" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
   <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 text-sm">
