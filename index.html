@@ -3619,6 +3619,40 @@ function _setLabelModal(modal, matchText, nuevoTexto) {
     }
   });
 }
+function _aplicarModoAseoModal(modal) {
+  if (!modal) return;
+  const titleEl = document.getElementById('itemModalTitle');
+  if (titleEl) titleEl.textContent = 'Agregar artículo de aseo';
+
+  const form = modal.querySelector('form') || modal;
+  const campos = [...form.querySelectorAll('input, select, textarea')];
+
+  campos.forEach((el) => {
+    const meta = `${el.id || ''} ${el.name || ''} ${el.placeholder || ''}`.toLowerCase();
+    const box = el.closest('div.mb-3, div.mb-4, div.space-y-1, div.space-y-2, .form-group, div') || el;
+    const lbl = box?.querySelector('label');
+
+    const esCantidad = /cant|stock/.test(meta);
+    const esEstado = /estado|status|condicion/.test(meta);
+    const esNombre = /nombre|equipo|articulo|item|producto|desc/.test(meta) && !/categor/.test(meta);
+
+    if (esNombre) {
+      box.classList.remove('hidden');
+      if (lbl) lbl.textContent = 'Artículo (pala, escoba, poet, cloro)';
+      el.placeholder = 'Ej: Pala, escoba, poet, cloro';
+    } else if (esCantidad) {
+      box.classList.remove('hidden');
+      if (lbl) lbl.textContent = 'Stock';
+      if (el.type === 'number' && !el.min) el.min = '0';
+    } else if (esEstado) {
+      box.classList.remove('hidden');
+      if (lbl) lbl.textContent = 'Estado';
+    } else if (box !== modal && box.tagName !== 'FORM') {
+      box.classList.add('hidden');
+    }
+  });
+}
+        
 function _aplicarModoCuartelModal(modal) {
   if (!modal || !window._modoModalCuartel) return;
 
@@ -3655,8 +3689,10 @@ function _aplicarModoCuartelModal(modal) {
 window.openCuartelItemModal = function openCuartelItemModal(seccionForzada) {
   window._modoModalCuartel = true;
   if (typeof seccionForzada === 'string' && seccionForzada.trim()) {
-    currentCuartelSeccion = seccionForzada.trim();
-    window.currentCuartelSeccion = seccionForzada.trim();
+    const limpia = seccionForzada.trim();
+    currentCuartelSeccion = limpia;
+    window.currentCuartelSeccion = limpia;
+    sessionStorage.setItem('cuartel_seccion', limpia);
   }
 
   const modal = document.getElementById('itemModal');
@@ -3665,12 +3701,30 @@ window.openCuartelItemModal = function openCuartelItemModal(seccionForzada) {
   const form = modal.querySelector('form');
   if (form && typeof form.reset === 'function') form.reset();
 
-  _aplicarModoCuartelModal(modal);
+  const aplicarCuartel = (m) => {
+    const sec = String(
+      window.currentCuartelSeccion ||
+      sessionStorage.getItem('cuartel_seccion') ||
+      ''
+    );
+    const esAseo = typeof _esSeccionAseo === 'function'
+      ? _esSeccionAseo(sec)
+      : sec.toLowerCase().includes('aseo');
+
+    if (esAseo && typeof _aplicarModoAseoModal === 'function') {
+      window._modoCuartelTipo = 'aseo';
+      _aplicarModoAseoModal(m);
+    } else if (typeof _aplicarModoCuartelModal === 'function') {
+      _aplicarModoCuartelModal(m);
+    }
+  };
+
+  aplicarCuartel(modal);
   modal.classList.remove('hidden');
 
   requestAnimationFrame(() => {
-    _aplicarModoCuartelModal(modal);
-    setTimeout(() => _aplicarModoCuartelModal(modal), 0);
+    aplicarCuartel(modal);
+    setTimeout(() => aplicarCuartel(modal), 0);
   });
 };
 window.closeCuartelItemModal = function closeCuartelItemModal() {
