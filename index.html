@@ -3579,13 +3579,22 @@ function deleteItem(id) {
                 tbody.innerHTML += `<tr class="hover:bg-slate-900"><td class="px-5 py-3.5 font-semibold text-white">${i.name}</td><td class="px-5 py-3.5 text-slate-300">${i.ubicacion}</td><td class="px-5 py-3.5 text-center font-bold text-white">${i.quantity}</td><td class="px-5 py-3.5 text-center"><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${badge}">${i.status}</span></td><td class="px-5 py-3.5 text-right"><button onclick="deleteCuartelItem(${i.id})" class="text-rose-400 font-semibold bg-rose-950/40 border border-rose-800/40 px-2.5 py-1 rounded-lg">Eliminar</button></td></tr>`;
             });
         }
-       function openCuartelItemModal() {
-           const form = document.getElementById('cuartelItemForm') || document.querySelector('#cuartelItemModal form');
-           if (form && typeof form.reset === 'function') form.reset();
-           const modal = document.getElementById('cuartelItemModal');
-           if (modal) modal.classList.remove('hidden');
-        }
-        function closeCuartelItemModal() { document.getElementById('cuartelItemModal').classList.add('hidden'); }
+       window._modoModalCuartel = true;
+window.openCuartelItemModal = function openCuartelItemModal() {
+  window._modoModalCuartel = true;
+  const modal = document.getElementById('itemModal');
+  if (!modal) return;
+  const form = modal.querySelector('form');
+  if (form && typeof form.reset === 'function') form.reset();
+  const titleEl = document.getElementById('itemModalTitle');
+  if (titleEl) titleEl.textContent = 'Agregar artículo de cuartel';
+  modal.classList.remove('hidden');
+};
+window.closeCuartelItemModal = function closeCuartelItemModal() {
+  window._modoModalCuartel = false;
+  const modal = document.getElementById('itemModal');
+  if (modal) modal.classList.add('hidden');
+};
         function saveCuartelItem(e) {
             e.preventDefault(); if (!currentCuartelSeccion) return;
             const item = { id: Date.now(), name: document.getElementById('cuartelItemName').value.trim(), ubicacion: document.getElementById('cuartelItemUbicacion').value.trim(), quantity: parseInt(document.getElementById('cuartelItemQuantity').value)||1, status: document.getElementById('cuartelItemStatus').value };
