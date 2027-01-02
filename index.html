@@ -3579,49 +3579,112 @@ function deleteItem(id) {
                 tbody.innerHTML += `<tr class="hover:bg-slate-900"><td class="px-5 py-3.5 font-semibold text-white">${i.name}</td><td class="px-5 py-3.5 text-slate-300">${i.ubicacion}</td><td class="px-5 py-3.5 text-center font-bold text-white">${i.quantity}</td><td class="px-5 py-3.5 text-center"><span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${badge}">${i.status}</span></td><td class="px-5 py-3.5 text-right"><button onclick="deleteCuartelItem(${i.id})" class="text-rose-400 font-semibold bg-rose-950/40 border border-rose-800/40 px-2.5 py-1 rounded-lg">Eliminar</button></td></tr>`;
             });
         }
-       window._modoModalCuartel = true;
+function _esSeccionAseo(seccion = '') {
+  return String(seccion).toLowerCase().includes('aseo');
+}
+
+window._modoModalCuartel = true;
+window._modoCuartelTipo = 'inmuebles';
+
 window.openCuartelItemModal = function openCuartelItemModal() {
   window._modoModalCuartel = true;
   const modal = document.getElementById('itemModal');
   if (!modal) return;
+
   const form = modal.querySelector('form');
   if (form && typeof form.reset === 'function') form.reset();
+
+  const sec = String(window.currentCuartelSeccion || '');
+  const esAseo = _esSeccionAseo(sec);
+  window._modoCuartelTipo = esAseo ? 'aseo' : 'inmuebles';
+
   const titleEl = document.getElementById('itemModalTitle');
-  if (titleEl) titleEl.textContent = 'Agregar artículo de cuartel';
+  if (titleEl) {
+    titleEl.textContent = esAseo
+      ? 'Agregar elemento de aseo'
+      : 'Agregar inmueble / ornato';
+  }
+
+  modal.querySelectorAll('[data-campo-carro], [data-campo-operativo]').forEach((el) => {
+    el.classList.add('hidden');
+  });
+
+  modal.querySelector('[data-bloque-aseo]')?.classList.toggle('hidden', !esAseo);
+  modal.querySelector('[data-bloque-inmuebles]')?.classList.toggle('hidden', esAseo);
+
   modal.classList.remove('hidden');
 };
+
 window.closeCuartelItemModal = function closeCuartelItemModal() {
   window._modoModalCuartel = false;
+  window._modoCuartelTipo = 'inmuebles';
+
   const modal = document.getElementById('itemModal');
-  if (modal) modal.classList.add('hidden');
+  if (!modal) return;
+
+  modal.querySelectorAll('[data-campo-carro], [data-campo-operativo]').forEach((el) => {
+    el.classList.remove('hidden');
+  });
+
+  modal.querySelector('[data-bloque-aseo]')?.classList.add('hidden');
+  modal.querySelector('[data-bloque-inmuebles]')?.classList.add('hidden');
+
+  modal.classList.add('hidden');
 };
-        function saveCuartelItem(e) {
+
+function saveCuartelItem(e) {
   if (e && typeof e.preventDefault === 'function') e.preventDefault();
   if (!currentCuartelSeccion) return;
+
   const modal = document.getElementById('itemModal');
-  const nameEl =
-    document.getElementById('cuartelItemName') ||
-    document.getElementById('itemName') ||
-    modal?.querySelector('input[type="text"]');
-  const nombre = (nameEl?.value || '').trim();
+  const esAseo = _esSeccionAseo(currentCuartelSeccion);
+
+  const categoria = (
+    document.getElementById(esAseo ? 'aseoCategoria' : 'inmuebleCategoria')?.value ||
+    modal?.querySelector('select')?.value ||
+    ''
+  ).trim();
+
+  const nombre = (
+    document.getElementById(esAseo ? 'aseoElemento' : 'inmuebleNombre')?.value ||
+    modal?.querySelector('input[type="text"]')?.value ||
+    ''
+  ).trim();
+
+  const cantidadRaw = Number(
+    document.getElementById(esAseo ? 'aseoCantidad' : 'inmuebleCantidad')?.value ||
+    modal?.querySelector('input[type="number"]')?.value ||
+    1
+  );
+  const cantidad = Number.isFinite(cantidadRaw) && cantidadRaw > 0 ? cantidadRaw : 1;
+
   if (!nombre) return;
-  const item = { id: Date.now(), name: nombre, status: 'Operativo / Bueno' };
+
+  const item = esAseo
+    ? {
+        id: Date.now(),
+        tipo: 'aseo',
+        categoria: categoria || 'General',
+        name: nombre,
+        cantidad
+      }
+    : {
+        id: Date.now(),
+        tipo: 'inmuebles',
+        categoria: categoria || 'Muebles',
+        name: nombre,
+        cantidad
+      };
+
   if (!cuartelInventarios[currentCuartelSeccion]) {
     cuartelInventarios[currentCuartelSeccion] = [];
   }
   cuartelInventarios[currentCuartelSeccion].push(item);
+
   if (typeof db !== 'undefined') db.ref('cuartel').set(cuartelInventarios);
   if (typeof renderCuartelInventory === 'function') renderCuartelInventory();
   if (typeof registrarCambioInventario === 'function') registrarCambioInventario('cuartel');
   closeCuartelItemModal();
-}
-       function deleteCuartelItem(id) {
-  if (!confirm('¿Eliminar artículo?')) return;
-  if (!currentCuartelSeccion || !cuartelInventarios[currentCuartelSeccion]) return;
-  cuartelInventarios[currentCuartelSeccion] = cuartelInventarios[currentCuartelSeccion].filter(i => i.id !== id);
-  db.ref('cuartel').set(cuartelInventarios);
-  renderCuartelInventory();
-  registrarCambioInventario('cuartel');
 }
 
 let _tipoPdfActual = 'carro';
