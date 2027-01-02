@@ -84,7 +84,9 @@
                             <button onclick="toggleModalRegistroGuardia();" class="w-full text-left px-4 py-2 hover:bg-slate-800 flex items-center gap-2 font-medium text-cyan-400">
                             <i class="ph ph-clock text-cyan-400 text-sm"></i>
                             <span>Registrar Guardia / Asistencia</span>
-                            </button>
+                          <button id="menuBtnInformeConsolidado" type="button" onclick="document.getElementById('dropdownTresPuntos')?.classList.add('hidden'); window.descargarInformeConsolidadoT2?.();" class="w-full text-left px-3 py-2 text-sm text-amber-200 hover:bg-slate-800 flex items-center gap-2 hidden">
+                            <span>Descargar informe completo (PDF)</span>
+                          </button>
                         </div>
 
                            </button>                
@@ -6626,6 +6628,70 @@ setInterval(() => {
     modal.style.zIndex = '9999';
   }
 }      
+        function _cargoPuedeVerInformeConsolidado(cargoRaw = '') {
+  const norm = String(cargoRaw || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!norm) return false;
+  if (norm.includes('capitan')) return true;
+  if (
+    norm.includes('teniente primero') ||
+    norm.includes('teniente 1') ||
+    norm.includes('1o') ||
+    norm.includes('1°') ||
+    norm === 't1' ||
+    norm === 'tte 1'
+  ) {
+    return true;
+  }
+  if (
+    norm.includes('teniente segundo') ||
+    norm.includes('teniente 2') ||
+    norm.includes('2o') ||
+    norm.includes('2°') ||
+    norm === 't2' ||
+    norm === 'tte 2'
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function _leerCargoSesionActual() {
+  const fuentes = [
+    localStorage.getItem('active_user_session'),
+    sessionStorage.getItem('active_user_session')
+  ];
+  for (const raw of fuentes) {
+    if (!raw) continue;
+    try {
+      const s = JSON.parse(raw);
+      const val = s?.cargo || s?.rol || s?.rango || s?.grado || '';
+      if (val) return val;
+    } catch (_) {}
+  }
+  return window.currentUserCargo || window.usuarioActual?.cargo || '';
+}
+
+function actualizarVisibilidadMenuInforme() {
+  const btn = document.getElementById('menuBtnInformeConsolidado');
+  if (!btn) return;
+  const autorizado = _cargoPuedeVerInformeConsolidado(_leerCargoSesionActual());
+  btn.classList.toggle('hidden', !autorizado);
+}
+
+window.actualizarVisibilidadMenuInforme = actualizarVisibilidadMenuInforme;
+
+document.addEventListener('DOMContentLoaded', actualizarVisibilidadMenuInforme);
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest('[onclick*="TresPuntos"], #btnMenuTresPuntos, [data-menu-tres-puntos]')) {
+    setTimeout(actualizarVisibilidadMenuInforme, 0);
+  }
+});
     </script>
         <div id="modalPdfRevision" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
   <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 text-sm">
