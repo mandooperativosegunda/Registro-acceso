@@ -6761,13 +6761,35 @@ window.descargarInformeConsolidadoT2 = async function descargarInformeConsolidad
       const unidadFila = normalizarUnidad(it.unidad || it.carro || unidad) || unidad;
       if (!pesoUnidad.has(unidadFila)) return;
 
+      const leerCampo = (obj, claves, fallback = '-') => {
+        if (!obj || typeof obj !== 'object') return fallback;
+        for (const k of claves) {
+          const v = obj[k];
+          if (v !== undefined && v !== null && String(v).trim() !== '') {
+            if (typeof v === 'object') {
+              return String(v.nombre || v.titulo || v.label || v.gaveta || v.ubicacion || fallback);
+            }
+            return String(v);
+          }
+        }
+        return fallback;
+      };
+
+      const equipo = leerCampo(it, ['name', 'nombre', 'articulo', 'equipo', 'item', 'material', 'descripcion']);
+      const estado = leerCampo(it, ['status', 'estado', 'condicion', 'condition', 'operatividad', 'category']);
+      const ubicacion = leerCampo(it, ['gaveta', 'ubicacion', 'compartimento', 'cajon', 'sector']);
+      const cantRaw = leerCampo(it, ['quantity', 'cantidad', 'cant', 'stock', 'total', 'unidades', 'qty'], '1');
+      const cantidad = Number.isFinite(Number(String(cantRaw).replace(',', '.')))
+        ? Number(String(cantRaw).replace(',', '.'))
+        : 1;
+
       filasConsolidadas.push({
         unidad: unidadFila,
         ordenUnidad: pesoUnidad.get(unidadFila),
-        equipo: String(it.nombre || it.articulo || it.equipo || '-'),
-        cantidad: Number(it.cantidad ?? it.stock ?? 0),
-        estado: String(it.estado || it.condicion || '-'),
-        ubicacion: String(it.ubicacion || it.compartimento || '-')
+        equipo,
+        cantidad,
+        estado,
+        ubicacion
       });
     });
   }
