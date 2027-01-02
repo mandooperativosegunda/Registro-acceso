@@ -1406,10 +1406,20 @@
             <button onclick="backToCarros()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition-colors"><i class="ph ph-arrow-left"></i> Atrás</button>
             <h2 id="carroTitle" class="font-bold uppercase text-cyan-400 tracking-wider">Inventario</h2>
             <div class="flex gap-2">
-                <button onclick="descargarInventarioPdf('carro')" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 rounded-xl font-semibold transition-colors flex items-center gap-1 text-xs shadow"><i class="ph ph-file-pdf"></i> Descargar PDF</button>
+                <button onclick="abrirModalPdfRevision('carro')" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3 py-1.5 rounded-lg text-xs font-semibold">
+                  Descargar PDF
+                </button>
                 <button onclick="openItemModal()" class="bg-cyan-700 hover:bg-cyan-600 text-white px-4 py-2 rounded-xl font-semibold transition-colors shadow text-xs">Agregar Material</button>
             </div>
         </div>
+        <!-- Burbuja separada de la tabla (Carro) -->
+<div id="burbujaCarro" class="mb-3 px-4 py-2.5 rounded-xl border border-cyan-500/30 bg-slate-900/75 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2">
+  <div><span class="font-semibold text-cyan-300">Última modificación:</span> <span id="fechaCarro">Sin registro</span></div>
+  <div>
+    <span class="text-slate-400">Revisor:</span> <span id="revisorCarro" class="font-semibold text-white">—</span>
+    <span class="text-slate-400 ml-2">Cargo:</span> <span id="cargoCarro" class="font-semibold text-cyan-200">—</span>
+  </div>
+</div>
         <div class="glass-card border border-slate-800 rounded-2xl shadow-xl overflow-hidden"><table class="w-full text-left"><thead class="bg-slate-950 border-b border-slate-800 text-[10px] uppercase text-slate-400"><th class="px-5 py-3.5">Nombre</th><th class="px-5 py-3.5">Modelo</th><th class="px-5 py-3.5">Categoría</th><th class="px-5 py-3.5 text-center">Cantidad</th><th class="px-5 py-3.5 text-center">Estado</th><th class="px-5 py-3.5 text-right">Acción</th></thead><tbody id="inventoryTableBody" class="divide-y divide-slate-800"></tbody></table></div>
     </div>
     
@@ -1418,10 +1428,18 @@
             <button onclick="backToCuartelMenu()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold transition-colors"><i class="ph ph-arrow-left"></i> Atrás</button>
             <h2 id="cuartelTitle" class="font-bold uppercase text-emerald-400 tracking-wider">Inventario Cuartel</h2>
             <div class="flex gap-2">
-                <button onclick="descargarInventarioPdf('cuartel')" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 rounded-xl font-semibold transition-colors flex items-center gap-1 text-xs shadow"><i class="ph ph-file-pdf"></i> Descargar PDF</button>
+                <button onclick="abrirModalPdfRevision('cuartel')" class="bg-cyan-600 hover:bg-cyan-500 text-white px-3.5 py-2 rounded-xl font-semibold transition-colors flex items-center gap-1 text-xs shadow"><i class="ph ph-file-pdf"></i> Descargar PDF</button>
                 <button onclick="openCuartelItemModal()" class="bg-emerald-600 hover:bg-emerald-500 text-white px-4 py-2 rounded-xl font-semibold transition-colors shadow text-xs">Agregar Artículo</button>
             </div>
         </div>
+        <!-- Burbuja separada de la tabla (Cuartel) -->
+<div id="burbujaCuartel" class="mb-3 px-4 py-2.5 rounded-xl border border-emerald-500/30 bg-slate-900/75 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2">
+  <div><span class="font-semibold text-emerald-300">Última modificación:</span> <span id="fechaCuartel">Sin registro</span></div>
+  <div>
+    <span class="text-slate-400">Revisor:</span> <span id="revisorCuartel" class="font-semibold text-white">—</span>
+    <span class="text-slate-400 ml-2">Cargo:</span> <span id="cargoCuartel" class="font-semibold text-emerald-200">—</span>
+  </div>
+</div>
         <div class="glass-card border border-slate-800 rounded-2xl shadow-xl overflow-hidden"><table class="w-full text-left"><thead class="bg-slate-950 border-b border-slate-800 text-[10px] uppercase text-slate-400"><th class="px-5 py-3.5">Artículo</th><th class="px-5 py-3.5">Ubicación</th><th class="px-5 py-3.5 text-center">Stock</th><th class="px-5 py-3.5 text-center">Estado</th><th class="px-5 py-3.5 text-right">Acción</th></thead><tbody id="cuartelInventoryTableBody" class="divide-y divide-slate-800"></tbody></table></div>
     </div>
 
@@ -3357,6 +3375,7 @@ window.markDeparture = function(id) {
         }
 
         function openCarro(code) { currentCarro = code; hideAllViews(); document.getElementById('carroInventoryView').classList.remove('hidden'); document.getElementById('carroTitle').textContent = `Inventario - ${code}`; renderInventory(); }
+            cargarBurbujaInv('carro');
         function backToCarros() { 
             hideAllViews(); 
             const user = JSON.parse(localStorage.getItem('active_user_session'));
@@ -3544,6 +3563,7 @@ function deleteItem(id) {
   renderInventory();
 }
         function openCuartelSeccion(s) { currentCuartelSeccion = s; hideAllViews(); document.getElementById('cuartelInventoryView').classList.remove('hidden'); document.getElementById('cuartelTitle').textContent = `Inventario - ${s}`; renderCuartelInventory(); }
+        cargarBurbujaInv('cuartel');
         function backToCuartelMenu() { 
             hideAllViews(); 
             const user = JSON.parse(localStorage.getItem('active_user_session'));
@@ -3569,7 +3589,88 @@ function deleteItem(id) {
         }
         function deleteCuartelItem(id) { if (confirm("¿Eliminar artículo?")) { cuartelInventarios[currentCuartelSeccion] = cuartelInventarios[currentCuartelSeccion].filter(i => i.id !== id); db.ref('cuartel').set(cuartelInventarios); } }
 
-        function descargarInventarioPdf(tipo) {
+        let _tipoPdfActual = 'carro';
+
+function _leerSesionActiva() {
+  try {
+    return JSON.parse(localStorage.getItem('active_user_session') || 'null');
+  } catch (e) {
+    return null;
+  }
+}
+
+function _rutaMetaInv(tipo) {
+  return tipo === 'carro'
+    ? `metaInventarios/carros/${currentCarro || 'B2'}`
+    : `metaInventarios/cuartel/${currentCuartelSeccion || 'general'}`;
+}
+
+function pintarBurbujaInv(tipo, meta) {
+  const suf = tipo === 'carro' ? 'Carro' : 'Cuartel';
+  const f = document.getElementById(`fecha${suf}`);
+  const r = document.getElementById(`revisor${suf}`);
+  const c = document.getElementById(`cargo${suf}`);
+  if (!f || !r || !c) return;
+  f.textContent = (meta && meta.fechaTexto) || 'Sin registro';
+  r.textContent = (meta && meta.revisor) || '—';
+  c.textContent = (meta && meta.cargo) || '—';
+}
+
+function cargarBurbujaInv(tipo) {
+  if (typeof db === 'undefined') return;
+  db.ref(_rutaMetaInv(tipo)).once('value').then(snap => pintarBurbujaInv(tipo, snap.val()));
+}
+
+function abrirModalPdfRevision(tipo) {
+  _tipoPdfActual = tipo;
+  const ses = _leerSesionActiva();
+  const revEl = document.getElementById('pdfInputRevisor');
+  const cargoEl = document.getElementById('pdfInputCargo');
+  if (revEl) revEl.value = (ses && (ses.nombre || ses.name)) || '';
+  if (cargoEl) cargoEl.value = (ses && (ses.cargoLabel || ses.cargo)) || '';
+  document.getElementById('modalPdfRevision')?.classList.remove('hidden');
+}
+
+function cerrarModalPdfRevision() {
+  document.getElementById('modalPdfRevision')?.classList.add('hidden');
+}
+
+async function confirmarPdfRevision() {
+  const revisor = (document.getElementById('pdfInputRevisor')?.value || '').trim();
+  const cargo = (document.getElementById('pdfInputCargo')?.value || '').trim();
+  if (!revisor || !cargo) return alert('Completa Revisor y Cargo.');
+
+  const ahora = new Date();
+  const meta = {
+    revisor,
+    cargo,
+    fechaIso: ahora.toISOString(),
+    fechaTexto: ahora.toLocaleString('es-CL')
+  };
+
+  if (typeof db !== 'undefined') {
+    await db.ref(_rutaMetaInv(_tipoPdfActual)).set(meta);
+  }
+  pintarBurbujaInv(_tipoPdfActual, meta);
+  cerrarModalPdfRevision();
+  descargarInventarioPdf(_tipoPdfActual, meta);
+}
+
+function registrarCambioInventario(tipo) {
+  const ses = _leerSesionActiva();
+  const ahora = new Date();
+  const meta = {
+    revisor: (ses && (ses.nombre || ses.name)) || 'Usuario activo',
+    cargo: (ses && (ses.cargoLabel || ses.cargo)) || 'Oficial',
+    fechaIso: ahora.toISOString(),
+    fechaTexto: ahora.toLocaleString('es-CL')
+  };
+  if (typeof db !== 'undefined') {
+    db.ref(_rutaMetaInv(tipo)).set(meta);
+  }
+  pintarBurbujaInv(tipo, meta);
+}
+       function descargarInventarioPdf(tipo, meta = {})
   let titulo = "";
   let items = [];
   let tenienteFirma = "";
@@ -3584,9 +3685,15 @@ function deleteItem(id) {
 }
   document.getElementById('pdfInvTitulo').textContent = titulo;
   document.getElementById('pdfInvFecha').textContent = `Fecha de emisión: ${new Date().toLocaleString()}`;
-  document.getElementById('pdfInvLabelTeniente').textContent = tenienteLabel;
- document.getElementById('pdfInvFirmaTeniente').innerHTML = `<span class="signature-font">${tenienteFirma || 'Segunda Compañía de Bomberos'}</span>`;
-
+ const revNombre = (meta && meta.revisor) || 'Sin revisor';
+const revCargo = (meta && meta.cargo) || 'Sin cargo';
+document.getElementById('pdfInvLabelTeniente').textContent = `Revisor — ${revCargo}`;
+document.getElementById('pdfInvFirmaTeniente').innerHTML = `
+  <div style="text-align:center;line-height:1.35;">
+    <div style="font-weight:700;font-size:13px;color:#0f172a;">${revNombre}</div>
+    <div style="font-size:11px;color:#475569;">Cargo: ${revCargo}</div>
+  </div>
+`;
   const element = document.getElementById('pdfInventarioContainer');
 
   // Escudo en esquina superior derecha dentro del contenedor PDF (sin duplicar en re-exportaciones)
@@ -6173,5 +6280,24 @@ setInterval(() => {
 })();
             
     </script>
+        <div id="modalPdfRevision" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+  <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-md p-5 space-y-4 text-sm">
+    <h3 class="text-base font-bold text-white">Revisión del inventario para PDF</h3>
+    <label class="block">
+      <span class="text-slate-300">Revisor:</span>
+      <input id="pdfInputRevisor" type="text" placeholder="Ej. Alejandro Maldonado Reyes"
+        class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+    </label>
+    <label class="block">
+      <span class="text-slate-300">Cargo:</span>
+      <input id="pdfInputCargo" type="text" placeholder="Ej. Teniente 1° / Capitán"
+        class="mt-1 w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-white" />
+    </label>
+    <div class="flex justify-end gap-2 pt-2">
+      <button type="button" onclick="cerrarModalPdfRevision()" class="px-4 py-2 rounded-lg bg-slate-800 text-slate-300">Cancelar</button>
+      <button type="button" onclick="confirmarPdfRevision()" class="px-4 py-2 rounded-lg bg-cyan-500 text-slate-950 font-semibold">Generar PDF</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
