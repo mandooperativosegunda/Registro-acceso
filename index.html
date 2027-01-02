@@ -3596,11 +3596,25 @@ window.closeCuartelItemModal = function closeCuartelItemModal() {
   if (modal) modal.classList.add('hidden');
 };
         function saveCuartelItem(e) {
-            e.preventDefault(); if (!currentCuartelSeccion) return;
-            const item = { id: Date.now(), name: document.getElementById('cuartelItemName').value.trim(), ubicacion: document.getElementById('cuartelItemUbicacion').value.trim(), quantity: parseInt(document.getElementById('cuartelItemQuantity').value)||1, status: document.getElementById('cuartelItemStatus').value };
-            if (!cuartelInventarios[currentCuartelSeccion]) cuartelInventarios[currentCuartelSeccion] = []; cuartelInventarios[currentCuartelSeccion].push(item);
-            db.ref('cuartel').set(cuartelInventarios); closeCuartelItemModal(); 
-        }
+  if (e && typeof e.preventDefault === 'function') e.preventDefault();
+  if (!currentCuartelSeccion) return;
+  const modal = document.getElementById('itemModal');
+  const nameEl =
+    document.getElementById('cuartelItemName') ||
+    document.getElementById('itemName') ||
+    modal?.querySelector('input[type="text"]');
+  const nombre = (nameEl?.value || '').trim();
+  if (!nombre) return;
+  const item = { id: Date.now(), name: nombre, status: 'Operativo / Bueno' };
+  if (!cuartelInventarios[currentCuartelSeccion]) {
+    cuartelInventarios[currentCuartelSeccion] = [];
+  }
+  cuartelInventarios[currentCuartelSeccion].push(item);
+  if (typeof db !== 'undefined') db.ref('cuartel').set(cuartelInventarios);
+  if (typeof renderCuartelInventory === 'function') renderCuartelInventory();
+  if (typeof registrarCambioInventario === 'function') registrarCambioInventario('cuartel');
+  closeCuartelItemModal();
+}
        function deleteCuartelItem(id) {
   if (!confirm('¿Eliminar artículo?')) return;
   if (!currentCuartelSeccion || !cuartelInventarios[currentCuartelSeccion]) return;
