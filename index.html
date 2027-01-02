@@ -3630,13 +3630,18 @@ function cargarBurbujaInv(tipo) {
 
 function abrirModalPdfRevision(tipo) {
   _tipoPdfActual = tipo;
-  const ses = _leerSesionActiva();
+  const ses = typeof _leerSesionActiva === 'function' ? (_leerSesionActiva() || {}) : {};
   const revEl = document.getElementById('pdfInputRevisor');
   const cargoEl = document.getElementById('pdfInputCargo');
-  if (revEl) revEl.value = (ses && (ses.nombre || ses.name)) || '';
+  if (revEl) {
+    revEl.value = '';
+    revEl.placeholder = 'Escribe el nombre del revisor';
+    revEl.setAttribute('autocomplete', 'off');
+  }
   if (cargoEl) cargoEl.value = (ses && (ses.cargoLabel || ses.cargo)) || '';
   document.getElementById('modalPdfRevision')?.classList.remove('hidden');
 }
+
 
 function cerrarModalPdfRevision() {
   document.getElementById('modalPdfRevision')?.classList.add('hidden');
