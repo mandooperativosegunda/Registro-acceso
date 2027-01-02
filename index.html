@@ -3587,9 +3587,16 @@ function deleteItem(id) {
             if (!cuartelInventarios[currentCuartelSeccion]) cuartelInventarios[currentCuartelSeccion] = []; cuartelInventarios[currentCuartelSeccion].push(item);
             db.ref('cuartel').set(cuartelInventarios); closeCuartelItemModal(); 
         }
-        function deleteCuartelItem(id) { if (confirm("¿Eliminar artículo?")) { cuartelInventarios[currentCuartelSeccion] = cuartelInventarios[currentCuartelSeccion].filter(i => i.id !== id); db.ref('cuartel').set(cuartelInventarios); } }
+       function deleteCuartelItem(id) {
+  if (!confirm('¿Eliminar artículo?')) return;
+  if (!currentCuartelSeccion || !cuartelInventarios[currentCuartelSeccion]) return;
+  cuartelInventarios[currentCuartelSeccion] = cuartelInventarios[currentCuartelSeccion].filter(i => i.id !== id);
+  db.ref('cuartel').set(cuartelInventarios);
+  renderCuartelInventory();
+  registrarCambioInventario('cuartel');
+}
 
-        let _tipoPdfActual = 'carro';
+let _tipoPdfActual = 'carro';
 
 function _leerSesionActiva() {
   try {
