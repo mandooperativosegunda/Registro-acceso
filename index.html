@@ -3660,12 +3660,6 @@ window.closeCuartelItemModal = function closeCuartelItemModal() {
   modal.classList.add('hidden');
 };
 
-  modal.querySelector('[data-bloque-aseo]')?.classList.add('hidden');
-  modal.querySelector('[data-bloque-inmuebles]')?.classList.add('hidden');
-
-  modal.classList.add('hidden');
-};
-
 function saveCuartelItem(e) {
   if (e && typeof e.preventDefault === 'function') e.preventDefault();
   if (!currentCuartelSeccion) return;
