@@ -6713,18 +6713,42 @@ window.descargarInformeConsolidadoT2 = async function descargarInformeConsolidad
 
   // Reemplaza esto por tu cargador real si ya tienes una función por unidad
   const obtenerItemsUnidad = async (unidad) => {
-    if (typeof window.obtenerInventarioPorCarro === 'function') {
-      return await window.obtenerInventarioPorCarro(unidad);
+  if (typeof window.obtenerInventarioPorCarro === 'function') {
+    const res = await window.obtenerInventarioPorCarro(unidad);
+    if (Array.isArray(res) && res.length) return res;
+  }
+
+  const inv = window.inventories;
+  if (inv && typeof inv === 'object') {
+    const directos = inv[unidad] || inv[unidad.replace('-', '')] || inv[`Carro ${unidad}`];
+    if (Array.isArray(directos) && directos.length) return directos;
+  }
+
+  if (typeof firebase === 'undefined' || !firebase.apps?.length) return [];
+  const claveFirebase = unidad.replace('-', '');
+  const rutas = [`inventarios/${claveFirebase}`, `inventarios/${unidad}`];
+
+  const aplanarItems = (data) => {
+    if (!data) return [];
+    if (Array.isArray(data)) return data.filter(Boolean);
+    if (typeof data === 'object') {
+      if (Array.isArray(data.items)) return data.items.filter(Boolean);
+      return Object.entries(data)
+        .filter(([k, v]) => v && typeof v === 'object' && k !== 'meta')
+        .map(([id, v]) => ({ id, ...v }));
     }
-    const inv = window.inventories;
-    if (!inv || typeof inv !== 'object') return [];
-    const directos =
-      inv[unidad] ||
-      inv[unidad.replace('-', '')] ||
-      inv[`Carro ${unidad}`] ||
-      [];
-    return Array.isArray(directos) ? directos : [];
+    return [];
   };
+
+  for (const ruta of rutas) {
+    const snap = await firebase.database().ref(ruta).once('value');
+    if (snap.exists()) {
+      const lista = aplanarItems(snap.val());
+      if (lista.length) return lista;
+    }
+  }
+  return [];
+};
 
   const filasConsolidadas = [];
 
