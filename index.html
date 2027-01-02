@@ -6687,149 +6687,136 @@ document.addEventListener('click', (ev) => {
     setTimeout(actualizarVisibilidadMenuInforme, 0);
   }
 });
-window.descargarInformeConsolidadoT2 = function descargarInformeConsolidadoT2() {
+window.descargarInformeConsolidadoT2 = async function descargarInformeConsolidadoT2() {
   const jspdfLib = window.jspdf?.jsPDF || window.jsPDF;
   if (!jspdfLib) {
     alert('No se encontró jsPDF cargada en la página.');
     return;
   }
 
-  const CARROS_PERMITIDOS = ['B-2', 'BX-2', 'RH-2'];
-  const normalizarClave = (v) =>
-    String(v || '')
+  const ORDEN_UNIDADES = ['B-2', 'BX-2', 'RH-2'];
+  const pesoUnidad = new Map(ORDEN_UNIDADES.map((u, i) => [u, i]));
+
+  const normalizarUnidad = (raw = '') => {
+    const clean = String(raw)
       .normalize('NFD')
       .replace(/[\u0300-\u036f]/g, '')
       .toUpperCase()
       .replace(/[^A-Z0-9]/g, '');
-
-  const mapaCarros = new Map(
-    CARROS_PERMITIDOS.map((c) => [normalizarClave(c), c])
-  );
-
-  const seccionesPorCarro = new Map(
-    CARROS_PERMITIDOS.map((c) => [c, []])
-  );
-
-  const agregarSeccion = (claveRaw, tituloRaw, items) => {
-    const lista = Array.isArray(items) ? items.filter(Boolean) : [];
-    if (!lista.length) return;
-
-    const claveNorm = normalizarClave(claveRaw || tituloRaw);
-    let carroDetectado = null;
-
-    for (const [canonNorm, etiqueta] of mapaCarros.entries()) {
-      const tokens = String(claveRaw || tituloRaw || '')
-  .normalize('NFD')
-  .replace(/[\u0300-\u036f]/g, '')
-  .toUpperCase()
-  .match(/[A-Z]+-?\d+/g) || [];
-const tokensNorm = tokens.map((t) => t.replace(/[^A-Z0-9]/g, ''));
-if (tokensNorm.includes(canonNorm) || claveNorm === canonNorm) {
-        carroDetectado = etiqueta;
-        break;
-      }
-    }
-
-    if (!carroDetectado) return;
-    seccionesPorCarro.get(carroDetectado).push({
-      titulo: tituloRaw || carroDetectado,
-      items: lista
-    });
+    if (clean.includes('BX2')) return 'BX-2';
+    if (clean.includes('RH2')) return 'RH-2';
+    if (clean.includes('B2')) return 'B-2';
+    return null;
   };
 
-  if (window.inventories && typeof window.inventories === 'object') {
-    Object.entries(window.inventories).forEach(([clave, items]) => {
-      agregarSeccion(clave, `Carro ${clave}`, items);
-    });
-  }
+  // Reemplaza esto por tu cargador real si ya tienes una función por unidad
+  const obtenerItemsUnidad = async (unidad) => {
+    if (typeof window.obtenerInventarioPorCarro === 'function') {
+      return await window.obtenerInventarioPorCarro(unidad);
+    }
+    const inv = window.inventories;
+    if (!inv || typeof inv !== 'object') return [];
+    const directos =
+      inv[unidad] ||
+      inv[unidad.replace('-', '')] ||
+      inv[`Carro ${unidad}`] ||
+      [];
+    return Array.isArray(directos) ? directos : [];
+  };
 
-  if (Array.isArray(window.inventarioTeniente2Secciones)) {
-    window.inventarioTeniente2Secciones.forEach((sec) => {
-      agregarSeccion(
-        sec?.clave || sec?.carro || sec?.titulo || sec?.nombre,
-        sec?.titulo || sec?.nombre,
-        sec?.items
-      );
-    });
-  }
+  const filasConsolidadas = [];
 
-  const secciones = [];
-  for (const carro of CARROS_PERMITIDOS) {
-    const bloques = seccionesPorCarro.get(carro) || [];
-    bloques.forEach((b) => {
-      secciones.push({
-        carro,
-        titulo: b.titulo.includes(carro) ? b.titulo : `${carro} — ${b.titulo}`,
-        items: b.items
+  for (const unidad of ORDEN_UNIDADES) {
+    const items = await obtenerItemsUnidad(unidad);
+    if (!Array.isArray(items) || !items.length) continue;
+
+    items.forEach((it) => {
+      if (!it) return;
+      const unidadFila = normalizarUnidad(it.unidad || it.carro || unidad) || unidad;
+      if (!pesoUnidad.has(unidadFila)) return;
+
+      filasConsolidadas.push({
+        unidad: unidadFila,
+        ordenUnidad: pesoUnidad.get(unidadFila),
+        equipo: String(it.nombre || it.articulo || it.equipo || '-'),
+        cantidad: Number(it.cantidad ?? it.stock ?? 0),
+        estado: String(it.estado || it.condicion || '-'),
+        ubicacion: String(it.ubicacion || it.compartimento || '-')
       });
     });
   }
 
-  if (!secciones.length) {
-    alert('No hay inventarios cargados para los carros B-2, BX-2 o RH-2.');
+  if (!filasConsolidadas.length) {
+    alert('No hay inventarios cargados para las unidades B-2, BX-2 ni RH-2.');
     return;
   }
 
-  const doc = new jspdfLib({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-  const fechaStr = new Date().toLocaleString('es-CL');
-
-  doc.setFontSize(14);
-  doc.text('INFORME CONSOLIDADO DE CARROS (B-2, BX-2, RH-2) — TENIENTE 2°', 40, 45);
-  doc.setFontSize(9);
-  doc.text(`Emitido: ${fechaStr} | Secciones: ${secciones.length}`, 40, 62);
-
-  let yCursor = 84;
-  let totalItems = 0;
-
-  secciones.forEach((sec, idx) => {
-    const filas = sec.items.map((it, i) => [
-      i + 1,
-      it.nombre || it.articulo || it.equipo || '-',
-      it.cantidad ?? it.stock ?? 0,
-      it.estado || it.condicion || '-',
-      it.ubicacion || it.compartimento || '-'
-    ]);
-    totalItems += filas.length;
-
-    if (idx > 0 && yCursor > doc.internal.pageSize.getHeight() - 140) {
-      doc.addPage();
-      yCursor = 45;
-    }
-
-    doc.setFontSize(11);
-    doc.text(`${sec.titulo} (${filas.length} ítems)`, 40, yCursor);
-
-    if (typeof doc.autoTable === 'function') {
-      doc.autoTable({
-        startY: yCursor + 8,
-        head: [['#', 'Artículo / Equipo', 'Cant.', 'Estado', 'Ubicación']],
-        body: filas,
-        margin: { left: 40, right: 40 },
-        styles: { fontSize: 8, cellPadding: 4 },
-        headStyles: { fillColor: [30, 41, 59] },
-        rowPageBreak: 'avoid',
-        didDrawPage: (data) => {
-          yCursor = data.cursor.y + 22;
-        }
-      });
-    } else {
-      yCursor += 18;
-      filas.forEach((f) => {
-        doc.setFontSize(8.5);
-        doc.text(`${f[0]}. ${f[1]} — Cant: ${f[2]} — Estado: ${f[3]}`, 48, yCursor);
-        yCursor += 13;
-      });
-      yCursor += 12;
-    }
+  // Orden principal: B-2 -> BX-2 -> RH-2; secundario: ubicación y equipo
+  filasConsolidadas.sort((a, b) => {
+    if (a.ordenUnidad !== b.ordenUnidad) return a.ordenUnidad - b.ordenUnidad;
+    const porUbic = a.ubicacion.localeCompare(b.ubicacion, 'es', { sensitivity: 'base' });
+    if (porUbic !== 0) return porUbic;
+    return a.equipo.localeCompare(b.equipo, 'es', { sensitivity: 'base' });
   });
 
-  doc.setFontSize(9.5);
-  doc.text(
-    `Total general de ítems (B-2, BX-2, RH-2): ${totalItems}`,
-    40,
-    Math.min(yCursor + 6, doc.internal.pageSize.getHeight() - 40)
-  );
-  doc.save(`Informe_Consolidado_Carros_B2_BX2_RH2_${new Date().toISOString().slice(0, 10)}.pdf`);
+  const doc = new jspdfLib({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+  const revisor = document.getElementById('pdfInputRevisor')?.value?.trim() || 'Teniente 2°';
+  const fecha = new Date().toLocaleString('es-CL');
+
+  // Resumen rápido por unidad para el encabezado
+  const conteoPorUnidad = ORDEN_UNIDADES.map((u) => {
+    const n = filasConsolidadas.filter((f) => f.unidad === u).length;
+    return `${u}: ${n}`;
+  }).join(' | ');
+
+  doc.setFontSize(13);
+  doc.text('INVENTARIO CONSOLIDADO POR UNIDADES (B-2, BX-2, RH-2)', 40, 44);
+  doc.setFontSize(8.5);
+  doc.text(`Revisor: ${revisor} | Emitido: ${fecha}`, 40, 60);
+  doc.text(`Resumen: ${conteoPorUnidad} | Total: ${filasConsolidadas.length}`, 40, 74);
+
+  const body = filasConsolidadas.map((f, idx) => [
+    idx + 1,
+    f.unidad,
+    f.equipo,
+    f.cantidad,
+    f.estado,
+    f.ubicacion
+  ]);
+
+  if (typeof doc.autoTable === 'function') {
+    doc.autoTable({
+      startY: 88,
+      head: [['#', 'Unidad', 'Artículo / Equipo', 'Cant.', 'Estado', 'Ubicación']],
+      body,
+      margin: { left: 40, right: 40 },
+      styles: { fontSize: 8, cellPadding: 4 },
+      headStyles: { fillColor: [30, 41, 59] },
+      columnStyles: {
+        0: { cellWidth: 28 },
+        1: { cellWidth: 55, fontStyle: 'bold' },
+        4: { cellWidth: 70 },
+        5: { cellWidth: 95 }
+      },
+      didParseCell: (data) => {
+        if (data.section === 'body' && data.column.index === 1) {
+          const val = data.cell.raw;
+          if (val === 'B-2') data.cell.styles.textColor = [185, 28, 28];
+          if (val === 'BX-2') data.cell.styles.textColor = [180, 83, 9];
+          if (val === 'RH-2') data.cell.styles.textColor = [3, 105, 161];
+        }
+      }
+    });
+  } else {
+    let y = 96;
+    body.forEach((row) => {
+      doc.setFontSize(8.5);
+      doc.text(`${row[0]}. [${row[1]}] ${row[2]} — Cant: ${row[3]} — ${row[4]} (${row[5]})`, 40, y);
+      y += 13;
+    });
+  }
+
+  doc.save(`Inventario_Consolidado_Unidades_${new Date().toISOString().slice(0, 10)}.pdf`);
 };
     </script>
         <div id="modalPdfRevision" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
