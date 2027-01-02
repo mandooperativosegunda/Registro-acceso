@@ -3694,10 +3694,10 @@ function registrarCambioInventario(tipo) {
   document.getElementById('pdfInvFecha').textContent = `Fecha de emisión: ${new Date().toLocaleString()}`;
  const revNombre = (meta && meta.revisor) || 'Sin revisor';
 const revCargo = (meta && meta.cargo) || 'Sin cargo';
-document.getElementById('pdfInvLabelTeniente').textContent = `Revisor — ${revCargo}`;
+document.getElementById('pdfInvLabelTeniente').textContent = '';
 document.getElementById('pdfInvFirmaTeniente').innerHTML = `
   <div style="text-align:center;line-height:1.35;">
-    <div style="font-weight:700;font-size:13px;color:#0f172a;">${revNombre}</div>
+    <div style="font-weight:700;font-size:13px;color:#0f172a;">Revisor: ${revNombre}</div>
     <div style="font-size:11px;color:#475569;">Cargo: ${revCargo}</div>
   </div>
 `;
