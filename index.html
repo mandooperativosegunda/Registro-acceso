@@ -3614,10 +3614,14 @@ function _setLabelModal(modal, matchText, nuevoTexto) {
   });
 }
 function _esSeccionAseo(seccion = '') { return String(seccion).toLowerCase().includes('aseo'); }
-window.openCuartelItemModal = function openCuartelItemModal() {
+window.openCuartelItemModal = function openCuartelItemModal(seccionForzada) {
   window._modoModalCuartel = true;
+  if (typeof seccionForzada === 'string' && seccionForzada.trim()) {
+    window.currentCuartelSeccion = seccionForzada.trim();
+  }
   const modal = document.getElementById('itemModal');
   if (!modal) return;
+
   const form = modal.querySelector('form');
   if (form && typeof form.reset === 'function') form.reset();
 
@@ -3631,17 +3635,14 @@ window.openCuartelItemModal = function openCuartelItemModal() {
   }
 
   if (esAseo) {
+    _setLabelModal(modal, 'mueble', 'Elemento de aseo');
     _setLabelModal(modal, 'nombre', 'Elemento de aseo');
     _setLabelModal(modal, 'categor', 'Categoría de aseo');
-    _setCampoVisibleModal(modal, '[id*="marca"], [id*="modelo"], [name*="marca"], [name*="modelo"]', false);
     _setCampoVisibleModal(modal, '[id*="estado"], [id*="status"], [name*="estado"]', false);
-    _setCampoVisibleModal(modal, '[id*="posicion"], [id*="position"], [name*="posicion"]', false);
   } else {
-    _setLabelModal(modal, 'nombre', 'Mueble / Inmueble / Ornato');
+    _setLabelModal(modal, 'elemento de aseo', 'Mueble / Inmueble / Ornato');
     _setLabelModal(modal, 'categor', 'Categoría (Muebles, Computación, Ornato)');
-    _setCampoVisibleModal(modal, '[id*="marca"], [id*="modelo"], [name*="marca"], [name*="modelo"]', false);
     _setCampoVisibleModal(modal, '[id*="estado"], [id*="status"], [name*="estado"]', true);
-    _setCampoVisibleModal(modal, '[id*="posicion"], [id*="position"], [name*="posicion"]', false);
   }
 
   modal.classList.remove('hidden');
