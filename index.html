@@ -3727,6 +3727,50 @@ window.openCuartelItemModal = function openCuartelItemModal(seccionForzada) {
     setTimeout(() => aplicarCuartel(modal), 0);
   });
 };
+function _forzarModalAseoVisual() {
+  const modal = document.getElementById('itemModal');
+  if (!modal || modal.classList.contains('hidden')) return;
+
+  const sec = String(
+    window.currentCuartelSeccion ||
+    sessionStorage.getItem('cuartel_seccion') ||
+    ''
+  ).toLowerCase();
+
+  if (!sec.includes('aseo') && !sec.includes('limpieza')) return;
+
+  const title = document.getElementById('itemModalTitle');
+  if (title) title.textContent = 'Agregar artículo de aseo';
+
+  modal.querySelectorAll('label').forEach((lbl) => {
+    const txt = (lbl.textContent || '').toLowerCase();
+    const box = lbl.closest('div.mb-2, div.mb-3, div.mb-4, div.space-y-1, div.space-y-2, .form-group, div');
+
+    if (txt.includes('mueble') || txt.includes('inmueble') || txt.includes('ornato') || txt.includes('nombre')) {
+      lbl.textContent = 'Artículo (pala, escoba, poet, cloro)';
+      const inp = box?.querySelector('input, textarea');
+      if (inp) inp.placeholder = 'Ej: Pala, escoba, poet, cloro';
+      if (box) box.classList.remove('hidden');
+    } else if (txt.includes('categor')) {
+      if (box) box.classList.add('hidden');
+    } else if (txt.includes('marca') || txt.includes('modelo') || txt.includes('ubic')) {
+      if (box) box.classList.add('hidden');
+    } else if (txt.includes('stock') || txt.includes('cant')) {
+      lbl.textContent = 'Stock';
+      if (box) box.classList.remove('hidden');
+    } else if (txt.includes('estado')) {
+      lbl.textContent = 'Estado';
+      if (box) box.classList.remove('hidden');
+    }
+  });
+}
+
+document.addEventListener('click', (ev) => {
+  if (ev.target.closest('#btnAgregarCuartel, [onclick*="openCuartelItemModal"], [data-action="add-cuartel"]')) {
+    [0, 50, 150, 350].forEach((ms) => setTimeout(_forzarModalAseoVisual, ms));
+  }
+}, true);
+        
 window.closeCuartelItemModal = function closeCuartelItemModal() {
   window._modoModalCuartel = false;
   window._modoCuartelTipo = 'inmuebles';
