@@ -3643,9 +3643,10 @@ function cerrarModalPdfRevision() {
 }
 
 async function confirmarPdfRevision() {
-  const revisor = (document.getElementById('pdfInputRevisor')?.value || '').trim();
-  const cargo = (document.getElementById('pdfInputCargo')?.value || '').trim();
-  if (!revisor || !cargo) return alert('Completa Revisor y Cargo.');
+ const revisor = (document.getElementById('pdfInputRevisor')?.value || '').trim();
+const ses = typeof _leerSesionActiva === 'function' ? (_leerSesionActiva() || {}) : {};
+const cargo = (ses.cargoLabel || ses.cargo || '').trim();
+if (!revisor) return alert('Completa el campo Revisor.');
 
   const ahora = new Date();
   const meta = {
