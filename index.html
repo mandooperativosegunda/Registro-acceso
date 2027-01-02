@@ -6694,34 +6694,81 @@ window.descargarInformeConsolidadoT2 = function descargarInformeConsolidadoT2() 
     return;
   }
 
-  const doc = new jspdfLib({ orientation: 'portrait', unit: 'pt', format: 'a4' });
-  const fechaStr = new Date().toLocaleString('es-CL');
-  const secciones = [];
+  const CARROS_PERMITIDOS = ['B-2', 'BX-2', 'RH-2'];
+  const normalizarClave = (v) =>
+    String(v || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toUpperCase()
+      .replace(/[^A-Z0-9]/g, '');
+
+  const mapaCarros = new Map(
+    CARROS_PERMITIDOS.map((c) => [normalizarClave(c), c])
+  );
+
+  const seccionesPorCarro = new Map(
+    CARROS_PERMITIDOS.map((c) => [c, []])
+  );
+
+  const agregarSeccion = (claveRaw, tituloRaw, items) => {
+    const lista = Array.isArray(items) ? items.filter(Boolean) : [];
+    if (!lista.length) return;
+
+    const claveNorm = normalizarClave(claveRaw || tituloRaw);
+    let carroDetectado = null;
+
+    for (const [canonNorm, etiqueta] of mapaCarros.entries()) {
+      if (claveNorm === canonNorm || claveNorm.includes(canonNorm)) {
+        carroDetectado = etiqueta;
+        break;
+      }
+    }
+
+    if (!carroDetectado) return;
+    seccionesPorCarro.get(carroDetectado).push({
+      titulo: tituloRaw || carroDetectado,
+      items: lista
+    });
+  };
 
   if (window.inventories && typeof window.inventories === 'object') {
     Object.entries(window.inventories).forEach(([clave, items]) => {
-      if (Array.isArray(items) && items.length > 0) {
-        secciones.push({ titulo: `Carro / Sección: ${clave}`, items });
-      }
+      agregarSeccion(clave, `Carro ${clave}`, items);
     });
   }
 
   if (Array.isArray(window.inventarioTeniente2Secciones)) {
     window.inventarioTeniente2Secciones.forEach((sec) => {
+      agregarSeccion(
+        sec?.clave || sec?.carro || sec?.titulo || sec?.nombre,
+        sec?.titulo || sec?.nombre,
+        sec?.items
+      );
+    });
+  }
+
+  const secciones = [];
+  for (const carro of CARROS_PERMITIDOS) {
+    const bloques = seccionesPorCarro.get(carro) || [];
+    bloques.forEach((b) => {
       secciones.push({
-        titulo: sec.titulo || sec.nombre || 'Sección',
-        items: Array.isArray(sec.items) ? sec.items : []
+        carro,
+        titulo: b.titulo.includes(carro) ? b.titulo : `${carro} — ${b.titulo}`,
+        items: b.items
       });
     });
   }
 
   if (!secciones.length) {
-    alert('No hay inventarios cargados para consolidar.');
+    alert('No hay inventarios cargados para los carros B-2, BX-2 o RH-2.');
     return;
   }
 
+  const doc = new jspdfLib({ orientation: 'portrait', unit: 'pt', format: 'a4' });
+  const fechaStr = new Date().toLocaleString('es-CL');
+
   doc.setFontSize(14);
-  doc.text('INFORME CONSOLIDADO DE INVENTARIOS — TENIENTE 2°', 40, 45);
+  doc.text('INFORME CONSOLIDADO DE CARROS (B-2, BX-2, RH-2) — TENIENTE 2°', 40, 45);
   doc.setFontSize(9);
   doc.text(`Emitido: ${fechaStr} | Secciones: ${secciones.length}`, 40, 62);
 
@@ -6771,8 +6818,12 @@ window.descargarInformeConsolidadoT2 = function descargarInformeConsolidadoT2() 
   });
 
   doc.setFontSize(9.5);
-  doc.text(`Total general de ítems consolidados: ${totalItems}`, 40, Math.min(yCursor + 6, doc.internal.pageSize.getHeight() - 40));
-  doc.save(`Informe_Consolidado_Teniente2_${new Date().toISOString().slice(0, 10)}.pdf`);
+  doc.text(
+    `Total general de ítems (B-2, BX-2, RH-2): ${totalItems}`,
+    40,
+    Math.min(yCursor + 6, doc.internal.pageSize.getHeight() - 40)
+  );
+  doc.save(`Informe_Consolidado_Carros_B2_BX2_RH2_${new Date().toISOString().slice(0, 10)}.pdf`);
 };
     </script>
         <div id="modalPdfRevision" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
