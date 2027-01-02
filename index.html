@@ -6637,30 +6637,25 @@ setInterval(() => {
     .trim();
 
   if (!norm) return false;
-  if (norm.includes('capitan')) return true;
+
+  const compacto = norm.replace(/\s+/g, '');
+
   if (
-    norm.includes('teniente primero') ||
-    norm.includes('teniente 1') ||
-    norm.includes('1o') ||
-    norm.includes('1°') ||
+    compacto.includes('capitan') ||
+    compacto.includes('tenienteprimero') ||
+    compacto.includes('teniente1') ||
+    compacto.includes('tenientesegundo') ||
+    compacto.includes('teniente2') ||
     norm === 't1' ||
-    norm === 'tte 1'
-  ) {
-    return true;
-  }
-  if (
-    norm.includes('teniente segundo') ||
-    norm.includes('teniente 2') ||
-    norm.includes('2o') ||
-    norm.includes('2°') ||
+    norm === 'tte 1' ||
     norm === 't2' ||
     norm === 'tte 2'
   ) {
     return true;
   }
+
   return false;
 }
-
 function _leerCargoSesionActual() {
   const fuentes = [
     localStorage.getItem('active_user_session'),
