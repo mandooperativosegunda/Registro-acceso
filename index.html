@@ -3613,12 +3613,11 @@ function _setLabelModal(modal, matchText, nuevoTexto) {
     }
   });
 }
-
+function _esSeccionAseo(seccion = '') { return String(seccion).toLowerCase().includes('aseo'); }
 window.openCuartelItemModal = function openCuartelItemModal() {
   window._modoModalCuartel = true;
   const modal = document.getElementById('itemModal');
   if (!modal) return;
-
   const form = modal.querySelector('form');
   if (form && typeof form.reset === 'function') form.reset();
 
